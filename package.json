@@ -39,7 +39,10 @@
   },
   "dependencies": {
     "@codemirror/language": "^6.12.1",
+    "@codemirror/state": "^6.4.1",
+    "@codemirror/view": "^6.34.1",
     "@dice-roller/rpg-dice-roller": "^5.5.1",
+    "@lezer/common": "^1.2.3",
     "fuse.js": "^7.1.0",
     "lucide-vue-next": "^0.460.0",
     "markdown-it": "^14.1.1",
@@ -49,5 +52,8 @@
     "pinia": "^2.2.6",
     "vue": "^3.5.13",
     "vue-router": "^4.4.0"
+  },
+  "overrides": {
+    "mathjs": "^15.2.0"
   }
 }

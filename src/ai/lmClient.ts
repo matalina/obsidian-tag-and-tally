@@ -1,7 +1,7 @@
 /* eslint-disable import/no-nodejs-modules -- lmClient streams the LM Studio response via Node http/https; Obsidian's requestUrl has no streaming equivalent. */
 import * as http from "http";
 import * as https from "https";
-/* eslint-enable import/no-nodejs-modules */
+/* eslint-enable import/no-nodejs-modules -- the node imports above are the only ones needed; everything below uses Obsidian APIs. */
 
 async function readIncomingMessageText(
   res: http.IncomingMessage,
