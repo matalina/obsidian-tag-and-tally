@@ -31,8 +31,16 @@ class TallyPlugin implements PluginValue {
     update(update: ViewUpdate) {
         const isLivePreview = update.state.field(editorLivePreviewField);
         const shouldDisable = !isLivePreview;
+        // The syntax-tree comparison matters: CodeMirror parses lazily, so after
+        // a scroll the tree may not yet cover the new viewport and buildDecorations
+        // finds no inline-code to decorate. The update that arrives once parsing
+        // catches up is none of the three flags below, so without this the widgets
+        // stay gone until the line is edited.
         const shouldUpdate =
-            update.docChanged || update.viewportChanged || update.selectionSet;
+            update.docChanged ||
+            update.viewportChanged ||
+            update.selectionSet ||
+            syntaxTree(update.startState) !== syntaxTree(update.state);
 
         if (shouldDisable) {
             this.decorations = Decoration.none;

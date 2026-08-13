@@ -45,22 +45,51 @@ export class TrackWidget extends WidgetType {
         this.max = parseInt(match[3]) || 0;
     }
 
-    getText(): string {
-        return `${this.shape}:${this.value}/${this.max}`;
+    /**
+     * Without this, CodeMirror's default eq() reports every rebuilt widget as
+     * new and tears the DOM down and recreates it on every cursor move, scroll
+     * and keystroke, so the boxes disappear as soon as the cursor moves
+     * anywhere in the note. Comparing the rendered state lets CodeMirror keep
+     * the existing DOM when nothing visible has changed.
+     */
+    eq(other: TrackWidget): boolean {
+        return (
+            this.shape === other.shape &&
+            this.value === other.value &&
+            this.max === other.max
+        );
     }
 
-    private setValue(newValue: number, view: EditorView) {
-        if (this.value > newValue + 1) {
-            this.value = newValue + 1;
-        } else if (this.value === newValue + 1) {
-            this.value = newValue;
+    getText(value: number = this.value): string {
+        return `${this.shape}:${value}/${this.max}`;
+    }
+
+    /**
+     * Writes the new value to the document and nothing else.
+     *
+     * Deliberately does not mutate this.value or patch the buttons. That looks
+     * like a harmless optimistic update, but eq() compares this.value: mutating
+     * it here makes the rebuilt widget compare equal to this already-updated
+     * one, so CodeMirror decides nothing changed and skips the redraw — while
+     * it has already torn the old DOM down, because the edit lands inside the
+     * very range this decoration replaces. The result is a replaced range with
+     * nothing drawn in it.
+     *
+     * The document is the source of truth: dispatch and let the rebuild produce
+     * a widget whose value genuinely differs, so eq() reports the change.
+     */
+    private setValue(clickedIndex: number, view: EditorView) {
+        let next: number;
+        if (this.value > clickedIndex + 1) {
+            next = clickedIndex + 1;
+        } else if (this.value === clickedIndex + 1) {
+            next = clickedIndex;
         } else {
-            this.value = newValue + 1;
+            next = clickedIndex + 1;
         }
-        if (this.value <= this.MIN_VALUE) this.value = this.MIN_VALUE;
-        if (this.value > this.max) this.value = this.max;
-        this.updateButtons();
-        this.updateDoc(view);
+        if (next <= this.MIN_VALUE) next = this.MIN_VALUE;
+        if (next > this.max) next = this.max;
+        this.updateDoc(view, next);
     }
 
     private updateButtons() {
@@ -73,13 +102,19 @@ export class TrackWidget extends WidgetType {
         });
     }
 
-    private updateDoc(view: EditorView) {
+    private updateDoc(view: EditorView, value: number) {
+        // Replace the whole decorated range, backticks included, rather than
+        // just the text between them. The decoration spans [from-1, to+1]; an
+        // edit strictly inside it leaves CodeMirror holding a replace
+        // decoration whose interior changed underneath it, and the widget is
+        // never redrawn. Replacing the entire range instead retires the old
+        // decoration cleanly so the rebuild draws a fresh one.
         view.dispatch({
             changes: [
                 {
-                    from: this.node.from,
-                    to: this.node.to,
-                    insert: this.getText(),
+                    from: this.node.from - 1,
+                    to: this.node.to + 1,
+                    insert: `\`${this.getText(value)}\``,
                 },
             ],
         });

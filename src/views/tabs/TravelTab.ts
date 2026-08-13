@@ -5,6 +5,7 @@ import { getTableStore } from '../../tables/store';
 import { markdownTextMapperIsDungeon } from '../../text-mapper/dungeon-detect';
 import { formatResolveOutput, runResolution } from '@tag-and-tally/shared-ui';
 import { ResultBox } from '@tag-and-tally/shared-ui';
+import { voidAsync } from '../../utils/async';
 
 interface MapInfo {
   mapId: string;
@@ -614,7 +615,7 @@ export async function createTravelTab(
       // Check if event listener already exists by checking for a data attribute
       if (!mapSelect.hasAttribute('data-listener-added')) {
         mapSelect.setAttribute('data-listener-added', 'true');
-        mapSelect.addEventListener('change', async (event) => {
+        mapSelect.addEventListener('change', voidAsync(async (event: Event) => {
           const selectedPath = (event.target as HTMLSelectElement).value;
           if (selectedPath) {
             currentSelectedMapPath = selectedPath;
@@ -649,7 +650,7 @@ export async function createTravelTab(
             resultsContainer.empty();
             resultsContainer.setCssStyles({ display: 'none' });
           }
-        });
+        }));
       }
     }
 
@@ -772,10 +773,10 @@ export async function createTravelTab(
   }
 
   // Save theme when it changes
-  themeSelect.addEventListener('change', async (event) => {
+  themeSelect.addEventListener('change', voidAsync(async (event: Event) => {
     const selectedTheme = (event.target as HTMLSelectElement).value;
     await onThemeChanged(selectedTheme);
-  });
+  }));
 
   // Create container for controls (flex row layout)
   const controlsContainer = container.createDiv({
@@ -852,7 +853,7 @@ export async function createTravelTab(
     }
 
     // Handle map selection
-    mapSelect.addEventListener('change', async (event) => {
+    mapSelect.addEventListener('change', voidAsync(async (event: Event) => {
       const selectedPath = (event.target as HTMLSelectElement).value;
       if (selectedPath) {
         currentSelectedMapPath = selectedPath;
@@ -887,7 +888,7 @@ export async function createTravelTab(
         resultsContainer.empty();
         resultsContainer.setCssStyles({ display: 'none' });
       }
-    });
+    }));
   } else {
     // Show message if no maps exist
     selectContainer.createEl('span', { text: 'No maps found' });
@@ -902,7 +903,7 @@ export async function createTravelTab(
   openMapButton.style.display = currentSelectedMapPath ? '' : 'none';
 
   // Open map button handler
-  openMapButton.addEventListener('click', async () => {
+  openMapButton.addEventListener('click', voidAsync(async () => {
     if (currentSelectedMapPath) {
       const file = app.vault.getAbstractFileByPath(currentSelectedMapPath);
       if (file && file instanceof TFile) {
@@ -912,7 +913,7 @@ export async function createTravelTab(
         new Notice('Map file not found');
       }
     }
-  });
+  }));
 
   // Create "New Map" button with map-plus icon
   const newMapButton = controlsContainer.createEl('button', {
@@ -971,7 +972,7 @@ export async function createTravelTab(
   setIcon(randomHexButton, 'dice');
 
   // Random hex button handler
-  randomHexButton.addEventListener('click', async () => {
+  randomHexButton.addEventListener('click', voidAsync(async () => {
     // Generate random x and y values from -99 to 99
     const randomX = Math.floor(Math.random() * 199) - 99; // -99 to 99
     const randomY = Math.floor(Math.random() * 199) - 99; // -99 to 99
@@ -984,7 +985,7 @@ export async function createTravelTab(
 
     // Trigger the input change callback
     await onHexInputChanged(formattedCoord);
-  });
+  }));
 
   // Store previous coordinates (stored when Move is clicked, for future use)
   let previousCoord: { x: number; y: number } | null = null;
@@ -995,7 +996,7 @@ export async function createTravelTab(
 
   // Load existing road path from map if available
   if (currentSelectedMapPath) {
-    (async () => {
+    void (async () => {
       try {
         const file = app.vault.getAbstractFileByPath(currentSelectedMapPath);
         if (file && file instanceof TFile) {
@@ -1303,7 +1304,7 @@ export async function createTravelTab(
       }
 
       // Copy button handler
-      copyButton.addEventListener('click', async () => {
+      copyButton.addEventListener('click', voidAsync(async () => {
         // Build markdown text
         let markdownText = '';
 
@@ -1349,7 +1350,7 @@ export async function createTravelTab(
           console.error('Failed to copy text:', err);
           new Notice('Failed to copy to clipboard');
         }
-      });
+      }));
     }
 
     // Show/hide Populate buttons based on whether hex has level and feature
@@ -1370,10 +1371,10 @@ export async function createTravelTab(
   }
 
   // Save input value when it changes (but don't update display)
-  hexInput.addEventListener('input', async () => {
+  hexInput.addEventListener('input', voidAsync(async () => {
     await onHexInputChanged(hexInput.value);
     // Display only updates when Move button is clicked
-  });
+  }));
 
   const resultsContainer = hexCalculatorContainer.createDiv({
     cls: 'tag-tally-hex-results',
@@ -1674,7 +1675,7 @@ export async function createTravelTab(
     return result;
   }
 
-  moveButton.addEventListener('click', async () => {
+  moveButton.addEventListener('click', voidAsync(async () => {
     const input = hexInput.value.trim();
     if (!input) {
       new Notice('Please enter a hex coordinate');
@@ -1859,10 +1860,10 @@ export async function createTravelTab(
 
     // Update display with the new hex coordinate
     await updateMapInfoDisplay(coord);
-  });
+  }));
 
   // Locate button handler - updates display without moving or updating path
-  locateButton.addEventListener('click', async () => {
+  locateButton.addEventListener('click', voidAsync(async () => {
     const input = hexInput.value.trim();
     if (!input) {
       new Notice('Please enter a hex coordinate');
@@ -1978,7 +1979,7 @@ export async function createTravelTab(
         mapper.centerOnHex(coord.x, coord.y);
       }
     }
-  });
+  }));
 
   // Allow Enter key to trigger locate
   hexInput.addEventListener('keypress', (event) => {
@@ -1988,7 +1989,7 @@ export async function createTravelTab(
   });
 
   // Populate button handler
-  populateButton.addEventListener('click', async () => {
+  populateButton.addEventListener('click', voidAsync(async () => {
     const input = hexInput.value.trim();
     if (!input || !currentSelectedMapPath) {
       new Notice('Please enter a hex coordinate and select a map');
@@ -2450,10 +2451,10 @@ export async function createTravelTab(
       console.error('Error populating hex:', error);
       new Notice(`Error populating hex: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
-  });
+  }));
 
   // Populate Current Only button handler - only populates current hex without generating neighbor terrain
-  populateCurrentButton.addEventListener('click', async () => {
+  populateCurrentButton.addEventListener('click', voidAsync(async () => {
     const input = hexInput.value.trim();
     if (!input || !currentSelectedMapPath) {
       new Notice('Please enter a hex coordinate and select a map');
@@ -2765,7 +2766,7 @@ export async function createTravelTab(
       console.error('Error populating current hex:', error);
       new Notice(`Error populating hex: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
-  });
+  }));
 
   // Random button handler - rolls both direction and distance
   randomButton.addEventListener('click', () => {
@@ -2852,7 +2853,7 @@ export async function createTravelTab(
     });
     setIcon(addToMapButton, 'map-pin-plus');
 
-    addToMapButton.addEventListener('click', async () => {
+    addToMapButton.addEventListener('click', voidAsync(async () => {
       if (!currentSelectedMapPath) {
         new Notice('Please select a map first');
         return;
@@ -2928,7 +2929,7 @@ export async function createTravelTab(
         console.error('Error adding hex to map:', error);
         new Notice(`Error adding hex to map: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
-    });
+    }));
 
     // Store destination for reference (using data attributes instead of properties)
     calculatorResults.setAttribute('data-destination-x', destination.x.toString());
@@ -2941,7 +2942,7 @@ export async function createTravelTab(
   const deleteHandler = (file: TFile) => {
     // Check if the deleted file was a map file
     if (file.path.endsWith('.md')) {
-      refreshMapDropdown();
+      void refreshMapDropdown();
     }
   };
   app.vault.on('delete', deleteHandler);
@@ -2954,13 +2955,13 @@ export async function createTravelTab(
     const coord = parseHexCoordinate(hexInputValue);
     if (coord) {
       // Small delay to ensure UI is fully rendered
-      window.setTimeout(async () => {
+      window.setTimeout(voidAsync(async () => {
         await updateMapInfoDisplay(coord);
-      }, 100);
+      }), 100);
     }
   }
 
-  newMapButton.addEventListener('click', async () => {
+  newMapButton.addEventListener('click', voidAsync(async () => {
     try {
       const mapId = generateMapId();
       const mapIdWithPrefix = `map-${mapId}`;
@@ -3215,5 +3216,5 @@ ${hexEntries.join('\n')}
       console.error('Error creating map:', error);
       new Notice(`Error creating map: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
-  });
+  }));
 }

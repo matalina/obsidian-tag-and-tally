@@ -9,6 +9,7 @@ import {
   WorkspaceLeaf,
 } from 'obsidian';
 import { ParseError } from './error';
+import { voidAsync } from './utils/async';
 import { TextMapperParser } from './text-mapper/parser';
 import { Point } from './text-mapper/orientation';
 import { TAG_AND_TALLY } from './text-mapper/themes/tag-and-tally';
@@ -55,6 +56,7 @@ export default class TextMapperPlugin extends Plugin {
   refreshedCharacters: Set<string> = new Set();
   activeMappers: Set<TextMapper> = new Set();
 
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- Obsidian awaits an async onload(); the Promise<void> override is intentional and supported.
   async onload() {
     await this.loadSettings();
 
@@ -64,10 +66,10 @@ export default class TextMapperPlugin extends Plugin {
 
     this.addSettingTab(new TextMapperSettingTab(this.app, this));
 
-    this.registerMarkdownCodeBlockProcessor('text-mapper', this.processMarkdown.bind(this));
+    this.registerMarkdownCodeBlockProcessor('text-mapper', (source, el, ctx) => this.processMarkdown(source, el, ctx));
 
     // Register markdown post-processor for track and clock widgets (reading view)
-    this.registerMarkdownPostProcessor(this.processTrackAndClock.bind(this));
+    this.registerMarkdownPostProcessor(this.processTrackAndClock);
 
     // Register editor extension for live preview mode
     this.registerEditorExtension(tallyExtension(this));
@@ -87,12 +89,12 @@ export default class TextMapperPlugin extends Plugin {
     // The vault may not have indexed all folders immediately on load
     // Cache will be used first, then files will be checked for updates
     // Note: After parser fixes, tables need to be reloaded to use the new parsing logic
-    window.setTimeout(async () => {
+    window.setTimeout(voidAsync(async () => {
       await this.loadCustomTables();
       await this.promptManager.refresh();
       await this.gmPromptManager.refresh();
       await this.globalPromptManager.refresh();
-    }, 500);
+    }), 500);
 
     // Process when files are opened or rendered
     this.registerEvent(
@@ -180,7 +182,7 @@ export default class TextMapperPlugin extends Plugin {
 
     // Add ribbon icon to open the sidebar
     this.addRibbonIcon('tally-5', 'Tag and Tally', () => {
-      this.activateTagTallyView();
+      void this.activateTagTallyView();
     });
 
     // Add command to open documentation
@@ -188,7 +190,7 @@ export default class TextMapperPlugin extends Plugin {
       id: 'open-documentation',
       name: 'Open Documentation',
       callback: () => {
-        this.activateDocumentationView();
+        void this.activateDocumentationView();
       },
     });
 
@@ -259,7 +261,7 @@ export default class TextMapperPlugin extends Plugin {
 
   getMapperByDocId(docId: string): TextMapper | null {
     for (const mapper of this.activeMappers) {
-      if ((mapper as any).docId === docId) {
+      if (mapper.docId === docId) {
         return mapper;
       }
     }
@@ -268,7 +270,7 @@ export default class TextMapperPlugin extends Plugin {
 
   getMapperBySourcePath(sourcePath: string): TextMapper | null {
     for (const mapper of this.activeMappers) {
-      if ((mapper as any).sourcePath === sourcePath) {
+      if (mapper.sourcePath === sourcePath) {
         return mapper;
       }
     }
@@ -293,11 +295,17 @@ export default class TextMapperPlugin extends Plugin {
   }
 
   async saveSettings() {
-    await this.saveData({ ...this.settings, ai: this.aiSettings });
+    // Read-merge-write so we don't clobber other keys in data.json
+    // (e.g. customTablesCache, tagTallyViewState) written by other features.
+    const existing = ((await this.loadData()) ?? {}) as Record<string, unknown>;
+    await this.saveData({ ...existing, ...this.settings, ai: this.aiSettings });
   }
 
   async saveAiSettings() {
-    await this.saveData({ ...this.settings, ai: this.aiSettings });
+    // Read-merge-write so we don't clobber other keys in data.json
+    // (e.g. customTablesCache, tagTallyViewState) written by other features.
+    const existing = ((await this.loadData()) ?? {}) as Record<string, unknown>;
+    await this.saveData({ ...existing, ...this.settings, ai: this.aiSettings });
   }
 
   /**
@@ -340,7 +348,7 @@ export default class TextMapperPlugin extends Plugin {
     source: string,
     el: HTMLElement,
     ctx: MarkdownPostProcessorContext,
-  ): Promise<any> {
+  ): Promise<void> {
     try {
       const mapper = new TextMapper(el, ctx.docId, source, this, ctx.sourcePath);
       ctx.addChild(mapper);
@@ -448,7 +456,7 @@ export default class TextMapperPlugin extends Plugin {
           index: indexMap.roll++,
           originalText: mdText,
         });
-        widget.toDOM().then((el) => {
+        void widget.toDOM().then((el) => {
           node.replaceWith(el);
         });
       }
@@ -476,7 +484,7 @@ export default class TextMapperPlugin extends Plugin {
           index: indexMap.pick++,
           originalText: mdText,
         });
-        widget.toDOM().then((el) => {
+        void widget.toDOM().then((el) => {
           node.replaceWith(el);
         });
       }
@@ -491,7 +499,7 @@ export default class TextMapperPlugin extends Plugin {
           index: indexMap.custom++,
           originalText: mdText,
         });
-        widget.toDOM().then((el) => {
+        void widget.toDOM().then((el) => {
           node.replaceWith(el);
         });
       }
@@ -539,7 +547,7 @@ export default class TextMapperPlugin extends Plugin {
           index: indexMap.sentence++,
           originalText: mdText,
         });
-        widget.toDOM().then((el) => {
+        void widget.toDOM().then((el) => {
           node.replaceWith(el);
         });
       }
@@ -554,7 +562,7 @@ export default class TextMapperPlugin extends Plugin {
           index: indexMap.resolve++,
           originalText: mdText,
         });
-        widget.toDOM().then((el) => {
+        void widget.toDOM().then((el) => {
           node.replaceWith(el);
         });
       }
@@ -702,7 +710,7 @@ export default class TextMapperPlugin extends Plugin {
             index: rollIndex++,
             originalText: mdText,
           });
-          widget.toDOM().then((el) => {
+          void widget.toDOM().then((el) => {
             codeElement.replaceWith(el);
           });
         }
@@ -730,7 +738,7 @@ export default class TextMapperPlugin extends Plugin {
             index: sentenceIndex++,
             originalText: mdText,
           });
-          widget.toDOM().then((el) => {
+          void widget.toDOM().then((el) => {
             codeElement.replaceWith(el);
           });
         }
@@ -745,7 +753,7 @@ export default class TextMapperPlugin extends Plugin {
             index: resolveIndex++,
             originalText: mdText,
           });
-          widget.toDOM().then((el) => {
+          void widget.toDOM().then((el) => {
             codeElement.replaceWith(el);
           });
         }
@@ -782,7 +790,7 @@ export default class TextMapperPlugin extends Plugin {
             index: pickIndex++,
             originalText: mdText,
           });
-          widget.toDOM().then((el) => {
+          void widget.toDOM().then((el) => {
             codeElement.replaceWith(el);
           });
         }
@@ -797,7 +805,7 @@ export default class TextMapperPlugin extends Plugin {
             index: customIndex++,
             originalText: mdText,
           });
-          widget.toDOM().then((el) => {
+          void widget.toDOM().then((el) => {
             codeElement.replaceWith(el);
           });
         }
@@ -1214,8 +1222,8 @@ export class TextMapper extends MarkdownRenderChild {
   parser: TextMapperParser | null = null;
   plugin: TextMapperPlugin;
   private source: string;
-  private docId: string;
-  private sourcePath: string;
+  readonly docId: string;
+  readonly sourcePath: string;
 
   // Pan and zoom state
   panX = 0;
@@ -1343,24 +1351,24 @@ export class TextMapper extends MarkdownRenderChild {
     const svgElement = this.svgDomElement;
 
     // Mouse events for panning
-    svgElement.addEventListener('mousedown', this.handleMouseDown.bind(this));
-    svgElement.addEventListener('mousemove', this.handleMouseMove.bind(this));
-    svgElement.addEventListener('mouseup', this.handleMouseUp.bind(this));
-    svgElement.addEventListener('mouseleave', this.handleMouseUp.bind(this));
+    svgElement.addEventListener('mousedown', (e) => this.handleMouseDown(e));
+    svgElement.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+    svgElement.addEventListener('mouseup', (e) => this.handleMouseUp(e));
+    svgElement.addEventListener('mouseleave', (e) => this.handleMouseUp(e));
 
     // Touch events for mobile panning
-    svgElement.addEventListener('touchstart', this.handleTouchStart.bind(this), { passive: false });
-    svgElement.addEventListener('touchmove', this.handleTouchMove.bind(this), { passive: false });
-    svgElement.addEventListener('touchend', this.handleTouchEnd.bind(this));
+    svgElement.addEventListener('touchstart', (e) => this.handleTouchStart(e), { passive: false });
+    svgElement.addEventListener('touchmove', (e) => this.handleTouchMove(e), { passive: false });
+    svgElement.addEventListener('touchend', (e) => this.handleTouchEnd(e));
 
     // Wheel event for zooming
-    svgElement.addEventListener('wheel', this.handleWheel.bind(this), { passive: false });
+    svgElement.addEventListener('wheel', (e) => this.handleWheel(e), { passive: false });
 
     // Context menu event for save option
-    svgElement.addEventListener('contextmenu', this.handleContextMenu.bind(this));
+    svgElement.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
 
     // Double-click event to re-center
-    svgElement.addEventListener('dblclick', this.handleDoubleClick.bind(this));
+    svgElement.addEventListener('dblclick', (e) => this.handleDoubleClick(e));
   }
 
   handleMouseDown(e: MouseEvent) {
@@ -1569,7 +1577,7 @@ export class TextMapper extends MarkdownRenderChild {
         .setTitle('Save canvas as PNG')
         .setIcon('download')
         .onClick(() => {
-          this.saveSvgAsPng();
+          void this.saveSvgAsPng();
         });
     });
 
@@ -1605,7 +1613,7 @@ export class TextMapper extends MarkdownRenderChild {
 
     // Toggle the setting and save it
     this.plugin.settings.factionOverlaysVisible = !this.plugin.settings.factionOverlaysVisible;
-    this.plugin.saveSettings();
+    void this.plugin.saveSettings();
 
     // Apply to all active mappers
     this.plugin.activeMappers.forEach((mapper) => {
@@ -1717,7 +1725,7 @@ export class TextMapper extends MarkdownRenderChild {
         img.onerror = (error) => {
           window.clearTimeout(imgTimeout);
           URL.revokeObjectURL(svgUrl);
-          reject(new Error(`Failed to load SVG image: ${error}`));
+          reject(new Error(`Failed to load SVG image: ${typeof error === 'string' ? error : 'load error'}`));
         };
         img.src = svgUrl;
       });

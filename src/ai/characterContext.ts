@@ -62,7 +62,7 @@ export async function getCharacterContextMessage(
   signal: AbortSignal,
 ): Promise<string | null> {
   const fm = plugin.app.metadataCache.getFileCache(file)?.frontmatter;
-  const rawCharacter = fm?.character;
+  const rawCharacter: unknown = fm?.character;
   if (!rawCharacter || typeof rawCharacter !== "string") return null;
   const characterFolder = normalizePath(rawCharacter.trim());
   if (!characterFolder) return null;

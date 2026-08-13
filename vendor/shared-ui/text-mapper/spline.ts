@@ -1,4 +1,5 @@
 import type { SvgNode } from "./svg-adapter";
+import type { SvgAttributes } from "./constants";
 import { Point, Orientation } from "./orientation";
 
 export class Spline {
@@ -112,7 +113,11 @@ export class Spline {
         );
     }
 
-    svg(svgEl: SvgNode, orientation: any, pathAttributes: any): void {
+    svg(
+        svgEl: SvgNode,
+        orientation: Orientation,
+        pathAttributes: Record<string, SvgAttributes>
+    ): void {
         this.orientation = orientation;
         const points = this.computeMissingPoints();
         let closed = false;
@@ -180,14 +185,14 @@ export class Spline {
 
     svgLabel(
         svgEl: SvgNode,
-        labelAttributes: any,
-        glowAttributes: any
+        labelAttributes: SvgAttributes,
+        glowAttributes: SvgAttributes
     ): void {
         if (this.label === undefined) {
             return;
         }
         const points = this.computeMissingPoints();
-        const pathAttributes: any = {
+        const pathAttributes: { href: string; side?: string; startOffset?: string } = {
             href: `#${this.id}`,
         };
         if (this.side !== undefined) {

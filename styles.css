@@ -15,6 +15,96 @@
     cursor: grabbing;
 }
 
+/* Map labels are internal-links; don't inherit the theme's link underline. */
+.textmapper-svg text {
+    text-decoration: none;
+}
+
+/* --- Point crawl (map-type point): locations + connections --- */
+
+/* Connection lines: plain, undirected (no arrowheads). */
+.textmapper-point-edge {
+    stroke: var(--text-muted, #888);
+    stroke-width: 2px;
+    stroke-linecap: round;
+}
+
+/* Connection label: solid rounded background so the line doesn't show through. */
+.textmapper-point-edge-label-bg {
+    fill: var(--background-primary, #fff);
+    stroke: var(--background-modifier-border, #bbb);
+    stroke-width: 1px;
+}
+
+.textmapper-point-edge-label {
+    fill: var(--text-normal, #222);
+}
+
+/* Linked connection labels read as clickable: accent border + accent text. */
+.textmapper-point-edge-label-link {
+    cursor: pointer;
+}
+
+.textmapper-point-edge-label-bg--link {
+    stroke: var(--interactive-accent, #6c8cff);
+}
+
+.textmapper-point-edge-label--link {
+    fill: var(--text-accent, #4a6cf7);
+}
+
+/* Group region: a labelled, dashed box around a cluster of locations ("one area"). */
+.textmapper-point-group-box {
+    fill: var(--background-secondary, #f2f2f2);
+    fill-opacity: 0.35;
+    stroke: var(--background-modifier-border, #bbb);
+    stroke-width: 1.5px;
+    stroke-dasharray: 6 4;
+}
+
+.textmapper-point-group-label {
+    fill: var(--text-muted, #888);
+    font-weight: 700;
+}
+
+/* Only the group label is clickable — the box is not. */
+.textmapper-point-group-link {
+    cursor: pointer;
+}
+
+.textmapper-point-group-label--link {
+    fill: var(--text-accent, #4a6cf7);
+}
+
+/* Location pills. */
+.textmapper-point-node-box {
+    fill: var(--background-secondary, #f2f2f2);
+    stroke: var(--background-modifier-border, #bbb);
+    stroke-width: 1.5px;
+}
+
+.textmapper-point-node-label {
+    fill: var(--text-normal, #222);
+    font-weight: 600;
+}
+
+/* Linked locations read as clickable: accent border + accent text. */
+.textmapper-point-node-link {
+    cursor: pointer;
+}
+
+.textmapper-point-node--link .textmapper-point-node-box {
+    stroke: var(--interactive-accent, #6c8cff);
+}
+
+.textmapper-point-node--link .textmapper-point-node-label {
+    fill: var(--text-accent, #4a6cf7);
+}
+
+.textmapper-point-node-link:hover .textmapper-point-node-box {
+    fill: var(--background-modifier-hover, #e6e6e6);
+}
+
 /* Documentation pane: ensure rulebook content is selectable for copy/paste.
  * A direct user-select on the content beats Obsidian's inherited
  * user-select: none, so no !important needed. */
@@ -567,122 +657,122 @@
 
 /* Custom callouts */
 .callout[data-callout="creature"] {
-    --callout-color: 220, 38, 38;
+    --callout-color: #dc2626;
     --callout-icon: lucide-paw-print;
 }
 
 .callout[data-callout="scene"] {
-    --callout-color: 6, 182, 212;
+    --callout-color: #06b6d4;
     --callout-icon: lucide-image;
 }
 
 .callout[data-callout="character"] {
-    --callout-color: 16, 185, 129;
+    --callout-color: #10b981;
     --callout-icon: lucide-user;
 }
 
 .callout[data-callout="npc"] {
-    --callout-color: 16, 185, 129;
+    --callout-color: #10b981;
     --callout-icon: lucide-user;
 }
 
 .callout[data-callout="species"] {
-    --callout-color: 16, 185, 129;
+    --callout-color: #10b981;
     --callout-icon: lucide-type;
 }
 
 .callout[data-callout="type"] {
-    --callout-color: 16, 185, 129;
+    --callout-color: #10b981;
     --callout-icon: lucide-type;
 }
 
 .callout[data-callout="wounds"] {
-    --callout-color: 220, 38, 38;
+    --callout-color: #dc2626;
     --callout-icon: lucide-swords;
 }
 
 .callout[data-callout="encounter"] {
-    --callout-color: 220, 38, 38;
+    --callout-color: #dc2626;
     --callout-icon: lucide-swords;
 }
 
 .callout[data-callout="faction"] {
-    --callout-color: 6, 182, 212;
+    --callout-color: #06b6d4;
     --callout-icon: lucide-flag;
 }
 
 .callout[data-callout="location"] {
-    --callout-color: 6, 182, 212;
+    --callout-color: #06b6d4;
     --callout-icon: lucide-arrow-down-to-dot;
 }
 
 .callout[data-callout="dungeon"] {
-    --callout-color: 107, 114, 128;
+    --callout-color: #6b7280;
     --callout-icon: lucide-skull;
 }
 
 .callout[data-callout="lair"] {
-    --callout-color: 107, 114, 128;
+    --callout-color: #6b7280;
     --callout-icon: lucide-skull;
 }
 
 .callout[data-callout="room"] {
-    --callout-color: 107, 114, 128;
+    --callout-color: #6b7280;
     --callout-icon: lucide-door-closed;
 }
 
 .callout[data-callout="armor"] {
-    --callout-color: 59, 130, 246;
+    --callout-color: #3b82f6;
     --callout-icon: lucide-shield;
 }
 
 .callout[data-callout="item"] {
-    --callout-color: 59, 130, 246;
+    --callout-color: #3b82f6;
     --callout-icon: lucide-amphora;
 }
 
 .callout[data-callout="consumable"] {
-    --callout-color: 59, 130, 246;
+    --callout-color: #3b82f6;
     --callout-icon: lucide-amphora;
 }
 
 .callout[data-callout="trap"] {
-    --callout-color: 220, 38, 38;
+    --callout-color: #dc2626;
     --callout-icon: lucide-amphora;
 }
 
 .callout[data-callout="resource"] {
-    --callout-color: 59, 130, 246;
+    --callout-color: #3b82f6;
     --callout-icon: lucide-amphora;
 }
 
 .callout[data-callout="weapon"] {
-    --callout-color: 59, 130, 246;
+    --callout-color: #3b82f6;
     --callout-icon: lucide-sword;
 }
 
 .callout[data-callout="spell"] {
-    --callout-color: 139, 92, 246;
+    --callout-color: #8b5cf6;
     --callout-icon: lucide-sparkles;
 }
 
 .callout[data-callout="quest"] {
-    --callout-color: 245, 158, 11;
+    --callout-color: #f59e0b;
     --callout-icon: lucide-puzzle;
 }
 
 .callout[data-callout="insight"] {
-    --callout-color: 245, 158, 11;
+    --callout-color: #f59e0b;
     --callout-icon: lucide-puzzle;
 }
 
 .callout[data-callout="arc"] {
-    --callout-color: 245, 158, 11;
+    --callout-color: #f59e0b;
     --callout-icon: lucide-puzzle;
 }
 
 .callout[data-callout="ai"] {
-    --callout-color: 217, 70, 239;
+    --callout-color: #d946ef;
     --callout-icon: lucide-brain-circuit;
 }
 

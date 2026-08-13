@@ -1,5 +1,7 @@
-/* Shared theme (Open Props + design tokens) */
-@import "../vendor/theme/theme.css";
+/* Shared theme, Obsidian entry (Open Props + the few tokens Obsidian lacks).
+ * NOT theme.css — that shims Obsidian's own variable names and, bundled into a
+ * plugin, re-themes the user's whole vault. See packages/theme/src/plugin.css. */
+@import "../vendor/theme/plugin.css";
 
 /* Shared-ui component styles (ResultBox, tabs, etc.) */
 @import "../vendor/shared-ui/shared-ui.css";

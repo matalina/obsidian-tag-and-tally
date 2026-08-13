@@ -1558,7 +1558,7 @@ export function generateSentence(
     // This handles sentence starts
     result = result.replace(/^([a-z])/, (match) => match.toUpperCase());
     // Also capitalize after sentence-ending punctuation
-    result = result.replace(/([.!?]\s+)([a-z])/g, (_match, punc, letter) => punc + letter.toUpperCase());
+    result = result.replace(/([.!?]\s+)([a-z])/g, (_match: string, punc: string, letter: string) => punc + letter.toUpperCase());
     
     // Convert markdown to HTML for display
     // Convert **bold** to <strong>bold</strong> (non-greedy to handle multiple bold sections)
@@ -2757,7 +2757,7 @@ export function generateSentenceWithTags(
     // Capitalize first letter of sentence
     result = result.replace(/^([a-z])/, (match) => match.toUpperCase());
     // Also capitalize after sentence-ending punctuation
-    result = result.replace(/([.!?]\s+)([a-z])/g, (_match, punc, letter) => punc + letter.toUpperCase());
+    result = result.replace(/([.!?]\s+)([a-z])/g, (_match: string, punc: string, letter: string) => punc + letter.toUpperCase());
     
     // Return plain text (not HTML) - preserve markdown formatting like **bold**
     return result;

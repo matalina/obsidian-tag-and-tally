@@ -5,13 +5,13 @@
  */
 
 /* creature – red */
-.callout[data-callout="creature"] {
+.rulebook-panel .callout[data-callout="creature"] {
   --callout-accent: #dc2626;
   --callout-border: #f8717166;
   --callout-bg: #fef2f2;
   --callout-title-bg: #fecaca80;
 }
-.callout[data-callout="creature"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="creature"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -22,18 +22,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="creature"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="creature"] .callout-title-icon svg {
   display: none;
 }
 
 /* scene – cyan */
-.callout[data-callout="scene"] {
+.rulebook-panel .callout[data-callout="scene"] {
   --callout-accent: #06b6d4;
   --callout-border: #22d3ee66;
   --callout-bg: #ecfeff;
   --callout-title-bg: #a5f3fc80;
 }
-.callout[data-callout="scene"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="scene"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -44,18 +44,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="scene"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="scene"] .callout-title-icon svg {
   display: none;
 }
 
 /* character – emerald */
-.callout[data-callout="character"] {
+.rulebook-panel .callout[data-callout="character"] {
   --callout-accent: #10b981;
   --callout-border: #34d39966;
   --callout-bg: #ecfdf5;
   --callout-title-bg: #a7f3d080;
 }
-.callout[data-callout="character"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="character"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -66,18 +66,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="character"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="character"] .callout-title-icon svg {
   display: none;
 }
 
 /* npc – emerald */
-.callout[data-callout="npc"] {
+.rulebook-panel .callout[data-callout="npc"] {
   --callout-accent: #10b981;
   --callout-border: #34d39966;
   --callout-bg: #ecfdf5;
   --callout-title-bg: #a7f3d080;
 }
-.callout[data-callout="npc"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="npc"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -88,18 +88,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="npc"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="npc"] .callout-title-icon svg {
   display: none;
 }
 
 /* species – emerald */
-.callout[data-callout="species"] {
+.rulebook-panel .callout[data-callout="species"] {
   --callout-accent: #10b981;
   --callout-border: #34d39966;
   --callout-bg: #ecfdf5;
   --callout-title-bg: #a7f3d080;
 }
-.callout[data-callout="species"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="species"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -110,18 +110,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="species"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="species"] .callout-title-icon svg {
   display: none;
 }
 
 /* type – emerald */
-.callout[data-callout="type"] {
+.rulebook-panel .callout[data-callout="type"] {
   --callout-accent: #10b981;
   --callout-border: #34d39966;
   --callout-bg: #ecfdf5;
   --callout-title-bg: #a7f3d080;
 }
-.callout[data-callout="type"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="type"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -132,18 +132,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="type"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="type"] .callout-title-icon svg {
   display: none;
 }
 
 /* wounds – red */
-.callout[data-callout="wounds"] {
+.rulebook-panel .callout[data-callout="wounds"] {
   --callout-accent: #dc2626;
   --callout-border: #f8717166;
   --callout-bg: #fef2f2;
   --callout-title-bg: #fecaca80;
 }
-.callout[data-callout="wounds"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="wounds"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -154,18 +154,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="wounds"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="wounds"] .callout-title-icon svg {
   display: none;
 }
 
 /* encounter – red */
-.callout[data-callout="encounter"] {
+.rulebook-panel .callout[data-callout="encounter"] {
   --callout-accent: #dc2626;
   --callout-border: #f8717166;
   --callout-bg: #fef2f2;
   --callout-title-bg: #fecaca80;
 }
-.callout[data-callout="encounter"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="encounter"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -176,18 +176,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="encounter"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="encounter"] .callout-title-icon svg {
   display: none;
 }
 
 /* faction – cyan */
-.callout[data-callout="faction"] {
+.rulebook-panel .callout[data-callout="faction"] {
   --callout-accent: #06b6d4;
   --callout-border: #22d3ee66;
   --callout-bg: #ecfeff;
   --callout-title-bg: #a5f3fc80;
 }
-.callout[data-callout="faction"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="faction"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -198,18 +198,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="faction"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="faction"] .callout-title-icon svg {
   display: none;
 }
 
 /* location – cyan */
-.callout[data-callout="location"] {
+.rulebook-panel .callout[data-callout="location"] {
   --callout-accent: #06b6d4;
   --callout-border: #22d3ee66;
   --callout-bg: #ecfeff;
   --callout-title-bg: #a5f3fc80;
 }
-.callout[data-callout="location"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="location"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -220,18 +220,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="location"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="location"] .callout-title-icon svg {
   display: none;
 }
 
 /* dungeon – gray */
-.callout[data-callout="dungeon"] {
+.rulebook-panel .callout[data-callout="dungeon"] {
   --callout-accent: #6b7280;
   --callout-border: #9ca3af66;
   --callout-bg: #f9fafb;
   --callout-title-bg: #e5e7eb80;
 }
-.callout[data-callout="dungeon"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="dungeon"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -242,18 +242,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="dungeon"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="dungeon"] .callout-title-icon svg {
   display: none;
 }
 
 /* lair – gray */
-.callout[data-callout="lair"] {
+.rulebook-panel .callout[data-callout="lair"] {
   --callout-accent: #6b7280;
   --callout-border: #9ca3af66;
   --callout-bg: #f9fafb;
   --callout-title-bg: #e5e7eb80;
 }
-.callout[data-callout="lair"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="lair"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -264,18 +264,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="lair"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="lair"] .callout-title-icon svg {
   display: none;
 }
 
 /* room – gray */
-.callout[data-callout="room"] {
+.rulebook-panel .callout[data-callout="room"] {
   --callout-accent: #6b7280;
   --callout-border: #9ca3af66;
   --callout-bg: #f9fafb;
   --callout-title-bg: #e5e7eb80;
 }
-.callout[data-callout="room"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="room"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -286,18 +286,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="room"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="room"] .callout-title-icon svg {
   display: none;
 }
 
 /* armor – blue */
-.callout[data-callout="armor"] {
+.rulebook-panel .callout[data-callout="armor"] {
   --callout-accent: #3b82f6;
   --callout-border: #60a5fa66;
   --callout-bg: #eff6ff;
   --callout-title-bg: #bfdbfe80;
 }
-.callout[data-callout="armor"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="armor"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -308,18 +308,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="armor"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="armor"] .callout-title-icon svg {
   display: none;
 }
 
 /* item – blue */
-.callout[data-callout="item"] {
+.rulebook-panel .callout[data-callout="item"] {
   --callout-accent: #3b82f6;
   --callout-border: #60a5fa66;
   --callout-bg: #eff6ff;
   --callout-title-bg: #bfdbfe80;
 }
-.callout[data-callout="item"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="item"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -330,18 +330,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="item"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="item"] .callout-title-icon svg {
   display: none;
 }
 
 /* consumable – blue */
-.callout[data-callout="consumable"] {
+.rulebook-panel .callout[data-callout="consumable"] {
   --callout-accent: #3b82f6;
   --callout-border: #60a5fa66;
   --callout-bg: #eff6ff;
   --callout-title-bg: #bfdbfe80;
 }
-.callout[data-callout="consumable"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="consumable"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -352,18 +352,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="consumable"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="consumable"] .callout-title-icon svg {
   display: none;
 }
 
 /* trap – red */
-.callout[data-callout="trap"] {
+.rulebook-panel .callout[data-callout="trap"] {
   --callout-accent: #dc2626;
   --callout-border: #f8717166;
   --callout-bg: #fef2f2;
   --callout-title-bg: #fecaca80;
 }
-.callout[data-callout="trap"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="trap"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -374,18 +374,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="trap"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="trap"] .callout-title-icon svg {
   display: none;
 }
 
 /* resource – blue */
-.callout[data-callout="resource"] {
+.rulebook-panel .callout[data-callout="resource"] {
   --callout-accent: #3b82f6;
   --callout-border: #60a5fa66;
   --callout-bg: #eff6ff;
   --callout-title-bg: #bfdbfe80;
 }
-.callout[data-callout="resource"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="resource"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -396,18 +396,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="resource"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="resource"] .callout-title-icon svg {
   display: none;
 }
 
 /* weapon – blue */
-.callout[data-callout="weapon"] {
+.rulebook-panel .callout[data-callout="weapon"] {
   --callout-accent: #3b82f6;
   --callout-border: #60a5fa66;
   --callout-bg: #eff6ff;
   --callout-title-bg: #bfdbfe80;
 }
-.callout[data-callout="weapon"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="weapon"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -418,18 +418,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="weapon"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="weapon"] .callout-title-icon svg {
   display: none;
 }
 
 /* spell – violet */
-.callout[data-callout="spell"] {
+.rulebook-panel .callout[data-callout="spell"] {
   --callout-accent: #8b5cf6;
   --callout-border: #a78bfa66;
   --callout-bg: #f5f3ff;
   --callout-title-bg: #ddd6fe80;
 }
-.callout[data-callout="spell"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="spell"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -440,18 +440,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="spell"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="spell"] .callout-title-icon svg {
   display: none;
 }
 
 /* quest – amber */
-.callout[data-callout="quest"] {
+.rulebook-panel .callout[data-callout="quest"] {
   --callout-accent: #f59e0b;
   --callout-border: #fbbf2466;
   --callout-bg: #fffbeb;
   --callout-title-bg: #fde68a80;
 }
-.callout[data-callout="quest"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="quest"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -462,18 +462,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="quest"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="quest"] .callout-title-icon svg {
   display: none;
 }
 
 /* insight – amber */
-.callout[data-callout="insight"] {
+.rulebook-panel .callout[data-callout="insight"] {
   --callout-accent: #f59e0b;
   --callout-border: #fbbf2466;
   --callout-bg: #fffbeb;
   --callout-title-bg: #fde68a80;
 }
-.callout[data-callout="insight"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="insight"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -484,18 +484,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="insight"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="insight"] .callout-title-icon svg {
   display: none;
 }
 
 /* ai – magenta */
-.callout[data-callout="ai"] {
+.rulebook-panel .callout[data-callout="ai"] {
   --callout-accent: #d946ef;
   --callout-border: #e879f966;
   --callout-bg: #fdf4ff;
   --callout-title-bg: #f5d0fe80;
 }
-.callout[data-callout="ai"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="ai"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -506,18 +506,18 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="ai"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="ai"] .callout-title-icon svg {
   display: none;
 }
 
 /* arc – amber */
-.callout[data-callout="arc"] {
+.rulebook-panel .callout[data-callout="arc"] {
   --callout-accent: #f59e0b;
   --callout-border: #fbbf2466;
   --callout-bg: #fffbeb;
   --callout-title-bg: #fde68a80;
 }
-.callout[data-callout="arc"] .callout-title-icon::before {
+.rulebook-panel .callout[data-callout="arc"] .callout-title-icon::before {
   content: '';
   display: inline-block;
   width: 1.25rem;
@@ -528,7 +528,7 @@
   background-position: center;
   margin-right: 0;
 }
-.callout[data-callout="arc"] .callout-title-icon svg {
+.rulebook-panel .callout[data-callout="arc"] .callout-title-icon svg {
   display: none;
 }
 /*

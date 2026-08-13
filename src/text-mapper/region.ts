@@ -1,4 +1,4 @@
-import { SVGElement } from "./constants";
+import { SVGElement, SvgAttributes } from "./constants";
 import { Point, Orientation } from "./orientation";
 import { NamespaceFunction } from "./constants";
 
@@ -41,7 +41,7 @@ export class Region {
     svgCoordinates(
         svgEl: SVGElement,
         orientation: Orientation,
-        textAttributes: any,
+        textAttributes: SvgAttributes,
         coordinatesFormat: string
     ): void {
         const pix = orientation.pixels(
@@ -79,7 +79,7 @@ export class Region {
     svgRegion(
         svgEl: SVGElement,
         orientation: Orientation,
-        attributes: any
+        attributes: SvgAttributes
     ): void {
         const points = orientation
             .hexCorners()
@@ -102,13 +102,13 @@ export class Region {
     svgLabel(
         svgEl: SVGElement,
         orientation: Orientation,
-        labelAttributes: any,
-        glowAttributes: any
+        labelAttributes: SvgAttributes,
+        glowAttributes: SvgAttributes
     ): void {
         if (this.label === undefined) {
             return;
         }
-        const attributes = {
+        const attributes: SvgAttributes = {
             ...labelAttributes,
         };
 

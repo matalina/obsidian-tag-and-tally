@@ -1,6 +1,7 @@
+/* eslint-disable import/no-nodejs-modules -- lmClient streams the LM Studio response via Node http/https; Obsidian's requestUrl has no streaming equivalent. */
 import * as http from "http";
 import * as https from "https";
-import { URL } from "url";
+/* eslint-enable import/no-nodejs-modules */
 
 async function readIncomingMessageText(
   res: http.IncomingMessage,
@@ -48,24 +49,26 @@ function postJsonStream(
         method: "POST",
         headers,
       },
-      async (res) => {
-        signal.removeEventListener("abort", onReqAbort);
+      (res) => {
+        void (async () => {
+          signal.removeEventListener("abort", onReqAbort);
 
-        const code = res.statusCode ?? 0;
-        if (code >= 400) {
-          const errText = await readIncomingMessageText(res);
-          let detail = errText;
-          try {
-            const j = JSON.parse(errText) as { error?: { message?: string } };
-            if (j?.error?.message) detail = j.error.message;
-          } catch {
-            /* use raw */
+          const code = res.statusCode ?? 0;
+          if (code >= 400) {
+            const errText = await readIncomingMessageText(res);
+            let detail = errText;
+            try {
+              const j = JSON.parse(errText) as { error?: { message?: string } };
+              if (j?.error?.message) detail = j.error.message;
+            } catch {
+              /* use raw */
+            }
+            reject(new Error(`LM Studio error ${code}: ${detail}`));
+            return;
           }
-          reject(new Error(`LM Studio error ${code}: ${detail}`));
-          return;
-        }
 
-        resolve(res);
+          resolve(res);
+        })().catch(reject);
       },
     );
 

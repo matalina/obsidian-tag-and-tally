@@ -37,9 +37,9 @@ export class MarkdownNoteView extends ItemView {
     /**
      * Override setState to restore the file path
      */
-    async setState(state: any, result: ViewStateResult): Promise<void> {
+    async setState(state: unknown, result: ViewStateResult): Promise<void> {
         // Handle state that might be wrapped in a state property
-        const viewState = (state?.state || state) as MarkdownNoteViewState | null;
+        const viewState = ((state as { state?: unknown } | null)?.state || state) as MarkdownNoteViewState | null;
         if (viewState?.filePath) {
             this.filePath = viewState.filePath;
         }

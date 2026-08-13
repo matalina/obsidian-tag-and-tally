@@ -44,24 +44,29 @@ export class ClockWidget extends WidgetType {
         this.max = parseInt(match[2]) || 0;
     }
 
-    getText(): string {
-        return `clocks:${this.value}/${this.max}`;
+    /** See TrackWidget.eq — without it CodeMirror recreates the DOM on every update. */
+    eq(other: ClockWidget): boolean {
+        return this.value === other.value && this.max === other.max;
     }
 
+    getText(value: number = this.value): string {
+        return `clocks:${value}/${this.max}`;
+    }
+
+    private clamp(value: number): number {
+        if (value <= this.MIN_VALUE) return this.MIN_VALUE;
+        if (value > this.max) return this.max;
+        return value;
+    }
+
+    /** Writes to the document only — see TrackWidget.setValue for why. */
     private setValue(newValue: number, view: EditorView) {
-        this.value = newValue;
-        if (this.value <= this.MIN_VALUE) this.value = this.MIN_VALUE;
-        if (this.value > this.max) this.value = this.max;
-        this.generateSvg();
-        this.updateDoc(view);
+        this.updateDoc(view, this.clamp(newValue));
     }
 
+    /** Writes to the document only — see TrackWidget.setValue for why. */
     private addValue(add: number, view: EditorView) {
-        this.value = this.value + add;
-        if (this.value <= this.MIN_VALUE) this.value = this.MIN_VALUE;
-        if (this.value > this.max) this.value = this.max;
-        this.generateSvg();
-        this.updateDoc(view);
+        this.updateDoc(view, this.clamp(this.value + add));
     }
 
     private calculatePath(
@@ -124,13 +129,16 @@ export class ClockWidget extends WidgetType {
         }
     }
 
-    private updateDoc(view: EditorView) {
+    private updateDoc(view: EditorView, value: number) {
+        // Replace the whole decorated range, backticks included — see
+        // TrackWidget.updateDoc for why an interior-only edit strands the
+        // decoration with nothing drawn in it.
         view.dispatch({
             changes: [
                 {
-                    from: this.node.from,
-                    to: this.node.to,
-                    insert: this.getText(),
+                    from: this.node.from - 1,
+                    to: this.node.to + 1,
+                    insert: `\`${this.getText(value)}\``,
                 },
             ],
         });

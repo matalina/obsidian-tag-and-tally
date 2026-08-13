@@ -30,8 +30,8 @@ export function createTableStoreFromSources(sources: TableSourceInput[]): ITable
     if (!Array.isArray(arr)) continue;
     const names: string[] = [];
     for (const t of arr) {
-      if (t && typeof t === "object" && "name" in t && t.name) {
-        const table = t as RandomTable;
+      const table = t as RandomTable;
+      if (table && typeof table === "object" && "name" in table && table.name) {
         const key = normalizeName(table.name);
         tables.set(key, table);
         names.push(key);

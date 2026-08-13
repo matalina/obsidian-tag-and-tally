@@ -60,9 +60,9 @@ function parseKeywordResponse(raw: string): string[] | null {
   const match = trimmed.match(/\[[\s\S]*?\]/);
   const jsonText = match ? match[0] : trimmed;
   try {
-    const parsed = JSON.parse(jsonText);
+    const parsed: unknown = JSON.parse(jsonText);
     if (!Array.isArray(parsed)) return null;
-    const keywords = parsed
+    const keywords = (parsed as unknown[])
       .map((k) => (typeof k === "string" ? k.trim() : ""))
       .filter(Boolean);
     return keywords.length > 0 ? keywords : null;

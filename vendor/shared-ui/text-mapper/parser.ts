@@ -16,6 +16,7 @@ import {
     SVG_CHOMP_WHITESPACE_REGEX,
     SVG_ID_REGEX,
     SVG_HREF_REGEX,
+    SvgAttributes,
 } from "./constants";
 import type { SvgNode } from "./svg-adapter";
 import { createSvgRoot } from "./svg-adapter";
@@ -106,19 +107,38 @@ function getHexesInRings(centerX: number, centerY: number, rings: number, flatTo
     return hexes;
 }
 
+type MapOptionValue = string | number | boolean | { x: number; y: number };
+
+interface MapOptions {
+    [key: string]: MapOptionValue | undefined;
+    "global": boolean;
+    horizontal: boolean;
+    "swap-even-odd": boolean;
+    "coordinates-format": string;
+    "centered-at"?: { x: number; y: number };
+    "center-content"?: boolean;
+    zoom?: number;
+}
+
+interface ParsedOption {
+    valid: boolean;
+    key: string;
+    value: MapOptionValue;
+}
+
 export class TextMapperParser {
     id: string;
     pathId!: number;
-    options: any;
+    options: MapOptions;
     regions: Region[];
-    attributes: any;
+    attributes: Record<string, SvgAttributes>;
     defs: string[];
-    path: any;
+    path: Record<string, string>;
     splines: Spline[];
-    pathAttributes: any;
-    textAttributes: any;
-    glowAttributes: any;
-    labelAttributes: any;
+    pathAttributes: Record<string, SvgAttributes>;
+    textAttributes: SvgAttributes;
+    glowAttributes: SvgAttributes;
+    labelAttributes: SvgAttributes;
     orientation!: Orientation;
 
     constructor(id: string) {
@@ -135,9 +155,9 @@ export class TextMapperParser {
         this.path = {};
         this.splines = [];
         this.pathAttributes = {};
-        this.textAttributes = "";
-        this.glowAttributes = "";
-        this.labelAttributes = "";
+        this.textAttributes = {};
+        this.glowAttributes = {};
+        this.labelAttributes = {};
     }
 
     private namespace(what: string) {
@@ -234,7 +254,7 @@ export class TextMapperParser {
         let rest = line;
         // eslint-disable-next-line no-constant-condition -- segment scanner; exits via break when the line is consumed
         while (true) {
-            let segment: string;
+            let segment: string | null;
             [segment, rest] = this.splitPathSegments(rest);
             if (segment === null) {
                 break;
@@ -245,10 +265,10 @@ export class TextMapperParser {
         return spline;
     }
 
-    private splitPathSegments(splinePath: string): [string, string] {
+    private splitPathSegments(splinePath: string): [string | null, string] {
         const match = splinePath.match(SPLINE_ELEMENT_SPLIT_REGEX);
         if (match === null) {
-            return [null as any, splinePath];
+            return [null, splinePath];
         }
         return [match[1], match[2]];
     }
@@ -289,8 +309,8 @@ export class TextMapperParser {
         return spline;
     }
 
-    parseAttributes(attrs: string): any {
-        const output: any = {};
+    parseAttributes(attrs: string): SvgAttributes {
+        const output: SvgAttributes = {};
         let matches;
         while ((matches = ATTRIBUTE_MAP_REGEX.exec(attrs))) {
             output[matches[1]] = matches[2];
@@ -298,8 +318,8 @@ export class TextMapperParser {
         return output;
     }
 
-    parseOption(optionStr: string): any {
-        const option: any = {
+    parseOption(optionStr: string): void {
+        const option: ParsedOption = {
             valid: false,
             key: "",
             value: "",
@@ -307,7 +327,7 @@ export class TextMapperParser {
 
         const tokens = optionStr.split(" ");
         if (tokens.length < 1) {
-            return option;
+            return;
         }
         option.key = tokens[0];
 
@@ -356,7 +376,7 @@ export class TextMapperParser {
         }
     }
 
-    shape(svgEl: SvgNode, attributes: any) {
+    shape(svgEl: SvgNode, attributes: SvgAttributes) {
         const points = this.orientation
             .hexCorners()
             .map((corner: Point) => corner.toString())
@@ -453,7 +473,7 @@ export class TextMapperParser {
         const defsEl = svgEl.createSvg("defs");
         defsEl.appendSvgRaw(this.defs.join("\n"));
 
-        const types: any = {};
+        const types: Record<string, number> = {};
         for (const region of this.regions) {
             for (const rtype of region.types) {
                 types[rtype] = 1;
@@ -485,7 +505,7 @@ export class TextMapperParser {
                 if (path) {
                     gEl.createSvg("path", {
                         attr: {
-                            ...this.pathAttributes,
+                            ...this.pathAttributes[type],
                             d: path,
                         },
                     });

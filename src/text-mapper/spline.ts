@@ -1,4 +1,4 @@
-import { SVGElement } from "./constants";
+import { SVGElement, SvgAttributes } from "./constants";
 import { Point, Orientation } from "./orientation";
 
 export class Spline {
@@ -151,7 +151,11 @@ export class Spline {
         );
     }
 
-    svg(svgEl: SVGElement, orientation: any, pathAttributes: any): void {
+    svg(
+        svgEl: SVGElement,
+        orientation: Orientation,
+        pathAttributes: Record<string, SvgAttributes>
+    ): void {
         this.orientation = orientation;
         const points = this.computeMissingPoints();
         let closed = false;
@@ -223,14 +227,14 @@ export class Spline {
 
     svgLabel(
         svgEl: SVGElement,
-        labelAttributes: any,
-        glowAttributes: any
+        labelAttributes: SvgAttributes,
+        glowAttributes: SvgAttributes
     ): void {
         if (this.label === undefined) {
             return;
         }
         const points = this.computeMissingPoints();
-        const pathAttributes: any = {
+        const pathAttributes: { href: string; side?: string; startOffset?: string } = {
             href: `#${this.id}`,
         };
         // Default side is left, but if the line goes from right to left, then "left"

@@ -74,7 +74,7 @@ export class ClockWidget {
         if (this.value <= MIN_VALUE) this.value = MIN_VALUE;
         if (this.value > this.max) this.value = this.max;
         this.generateSvg();
-        this.updateDoc();
+        void this.updateDoc();
     }
 
     private addValue(add: number) {
@@ -82,7 +82,7 @@ export class ClockWidget {
         if (this.value <= MIN_VALUE) this.value = MIN_VALUE;
         if (this.value > this.max) this.value = this.max;
         this.generateSvg();
-        this.updateDoc();
+        void this.updateDoc();
     }
 
     private calculatePath(

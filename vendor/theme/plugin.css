@@ -1,0 +1,65 @@
+/**
+ * Tag and Tally theme — Obsidian plugin entry.
+ *
+ * This is the theme entry for packages/plugin ONLY. Web and docs use theme.css.
+ *
+ * Why this file exists
+ * --------------------
+ * theme.css shims the variable names Obsidian uses (--background-primary,
+ * --text-normal, --text-muted, --interactive-accent, --background-modifier-*,
+ * --text-on-accent, --font-monospace, ...) because the web app and docs sites
+ * have no Obsidian to supply them. It declares them on :root, .theme-light and
+ * .theme-dark — and .theme-light/.theme-dark are Obsidian's OWN body classes.
+ *
+ * Obsidian injects a plugin's styles.css AFTER its core stylesheet, and
+ * `.theme-dark` in our sheet has exactly the same specificity as `.theme-dark`
+ * in core, so ours won. Shipping theme.css inside the plugin therefore
+ * re-themed the user's ENTIRE vault with Open Props colors — every note, not
+ * just our views — and forced `color-scheme: dark` even in a light theme.
+ * Anything painted from those variables (track/clock widgets, callouts, the
+ * rulebook panel) picked up colors that no longer matched the active theme.
+ *
+ * Inside Obsidian we must not define any of those names: Obsidian already
+ * provides all of them, correctly, for whatever theme the user has chosen.
+ * Consuming them unchanged is what makes our UI follow the user's theme.
+ *
+ * So this entry ships only what Obsidian does NOT provide:
+ *   1. Open Props — namespaced scales (--gray-*, --radius-*, --size-*) declared
+ *      on :where(html) at zero specificity, so they cannot outrank Obsidian.
+ *   2. The three app-specific tokens our components reference by name.
+ *
+ * If you add a token here, first check whether Obsidian already defines it.
+ * If it does, use Obsidian's — do not redeclare it.
+ */
+
+/* Resolve from the consumer's node_modules (see theme.css). */
+@import "open-props/open-props.min.css";
+
+/*
+ * Declared on `body`, not :root, deliberately.
+ *
+ * A custom property's value is resolved on the element that declares it.
+ * Obsidian sets --background-secondary and friends on body (via .theme-dark /
+ * .theme-light), NOT on <html>. Declaring these on :root would resolve the
+ * var() references against <html>, where those names are undefined, and the
+ * tokens would come out invalid. On body they resolve against the active
+ * theme and track light/dark automatically.
+ */
+body {
+  --result-box-bg: var(--background-secondary);
+  --result-box-border: var(--background-modifier-border);
+  --bold-color: #ef4444;
+}
+
+/*
+ * `body:where(.theme-light)` keeps this at the same specificity as the rule
+ * above (0,0,1), so source order decides between the two. Any real theme rule
+ * — obsidian-theme's own `.theme-light` / `.theme-dark` (0,1,0) — outranks
+ * both and wins. That is the point: we supply a default, themes override it.
+ * Writing this as a bare `.theme-light` would tie with obsidian-theme and,
+ * because plugin CSS loads last, silently beat the user's theme. That is the
+ * exact bug this file exists to undo.
+ */
+body:where(.theme-light) {
+  --bold-color: #dc2626;
+}

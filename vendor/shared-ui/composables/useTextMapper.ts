@@ -74,9 +74,9 @@ export function useTextMapper(): UseTextMapperReturn {
     let touchStartPanX = 0;
     let touchStartPanY = 0;
 
-    const boundHandlers: Array<[EventTarget, string, EventListener, any]> = [];
+    const boundHandlers: Array<[EventTarget, string, EventListener, boolean | AddEventListenerOptions | undefined]> = [];
 
-    function on(el: EventTarget, event: string, handler: EventListener, opts?: any) {
+    function on(el: EventTarget, event: string, handler: EventListener, opts?: boolean | AddEventListenerOptions) {
         el.addEventListener(event, handler, opts);
         boundHandlers.push([el, event, handler, opts]);
     }

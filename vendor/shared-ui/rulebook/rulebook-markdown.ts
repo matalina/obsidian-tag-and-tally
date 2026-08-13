@@ -135,11 +135,18 @@ type ResolveHref = (pathPart: string, lookup: Map<string, string>) => string
  * Custom wikilink inline rule: runs before 'link' so [[...]] is consumed before standard [text](url).
  * Matches [[path]] and [[path|display]].
  */
+interface InlineState {
+  pos: number
+  posMax: number
+  src: string
+  push(type: string, tag: string, nesting: number): Token
+}
+
 function createWikilinkRule(
   getLookup: () => Map<string, string>,
   resolveHref: ResolveHref
 ) {
-  return function wikilinkRule(state: any, silent: boolean): boolean {
+  return function wikilinkRule(state: InlineState, silent: boolean): boolean {
     const max = state.posMax
     const start = state.pos
     if (state.src.charCodeAt(start) !== 0x5b || state.src.charCodeAt(start + 1) !== 0x5b) {
@@ -216,10 +223,13 @@ function createMarkdownRendererWithLookup(
     return `<a href="${escapeHtml(href)}" class="${cls}">${escapeHtml(text)}</a>`
   }
 
-  md.use(markdownItObsidianCallouts)
+  md.use(markdownItObsidianCallouts as (md: MarkdownIt) => void)
   // markdown-it-anchor's plugin signature uses (md, opts) but markdown-it@14 lacks
-  // typings for the options overload, so cast to satisfy TS.
-  ;(md.use as any)(markdownItAnchor, { slugify: slugifyHeading, level: [2, 3] })
+  // typings for the options overload, so cast md.use to a params-taking signature.
+  ;(md.use as unknown as (plugin: unknown, ...params: unknown[]) => MarkdownIt)(
+    markdownItAnchor,
+    { slugify: slugifyHeading, level: [2, 3] },
+  )
 
   const defaultTableOpen = md.renderer.rules.table_open
   const defaultTableClose = md.renderer.rules.table_close

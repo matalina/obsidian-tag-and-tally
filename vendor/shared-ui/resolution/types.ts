@@ -31,10 +31,17 @@ export const LIKELIHOOD_OPTIONS: LikelihoodOption[] = [
     { label: "Less Likely", mod: +3 },
 ];
 
+interface ResolutionTypeEntry {
+    name: string;
+    types?: { id: string }[];
+}
+
 function getResolutionTypes(): readonly string[] {
-    const typesEntry = (resolutionData as any[]).find(entry => entry.name === "resolution-types");
+    const typesEntry = (resolutionData as unknown as ResolutionTypeEntry[]).find(
+        (entry) => entry.name === "resolution-types",
+    );
     if (typesEntry?.types && Array.isArray(typesEntry.types)) {
-        return typesEntry.types.map((t: any) => t.id) as readonly string[];
+        return typesEntry.types.map((t) => t.id) as readonly string[];
     }
     return [
         "oracle",

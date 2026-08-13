@@ -1,5 +1,5 @@
 import { DiceRoll } from '@dice-roller/rpg-dice-roller';
-import { App, Plugin, TFile, TFolder } from 'obsidian';
+import { App, Plugin, TAbstractFile, TFile, TFolder } from 'obsidian';
 import { RandomTable, TableResult, RandomTableState } from './types/tables';
 import { parseMarkdownTables } from './markdown-parser';
 // Import JSON table files
@@ -90,8 +90,8 @@ export class TableStore {
       if (!Array.isArray(tableArray)) continue;
       const names: string[] = [];
       for (const table of tableArray) {
-        if (table && typeof table === 'object' && table.name) {
-          const t = table as RandomTable;
+        const t = table as RandomTable;
+        if (t && typeof t === 'object' && t.name) {
           const key = t.name.toLowerCase().replace(/\s+/g, '-');
           this.tables[key] = t;
           names.push(key);
@@ -378,7 +378,7 @@ export class TableStore {
     if (!this.plugin) return null;
 
     try {
-      const data = await this.plugin.loadData();
+      const data = (await this.plugin.loadData()) as { customTablesCache?: CustomTablesCache } | null;
       return data?.customTablesCache || null;
     } catch (error) {
       console.warn('Error loading custom tables cache:', error);
@@ -393,7 +393,7 @@ export class TableStore {
     if (!this.plugin) return;
 
     try {
-      const data = (await this.plugin.loadData()) || {};
+      const data: Record<string, unknown> = ((await this.plugin.loadData()) as Record<string, unknown> | null) || {};
       data.customTablesCache = cache;
       await this.plugin.saveData(data);
     } catch (error) {
@@ -595,9 +595,9 @@ export class TableStore {
 
             // If still not found, try recursive search
             if (!folder) {
-              const findFolder = (node: any, targetPath: string, depth: number = 0): any => {
+              const findFolder = (node: TAbstractFile, targetPath: string, depth: number = 0): TAbstractFile | null => {
                 if (depth > 10) return null; // Prevent infinite recursion
-                if (!node || !('children' in node)) return null;
+                if (!(node instanceof TFolder)) return null;
 
                 for (const child of node.children) {
                   if (child.path === targetPath || child.path === `/${targetPath}`) {

@@ -22,6 +22,10 @@ export const SVG_CHOMP_WHITESPACE_REGEX = /(>)(\s+)(<)/g;
 export const SVG_ID_REGEX = /(id=")(\S+)(")/g;
 export const SVG_HREF_REGEX = /(xlink:href="#)(\S+)(")/g;
 
+// SVG presentation attributes parsed from the map source (e.g. `default attributes fill="black"`).
+// Keyed attribute name -> value; values are strings from the map, numbers when set programmatically.
+export type SvgAttributes = Record<string, string | number>;
+
 export type NamespaceFunction = {
     (what: string): string;
 };
