@@ -47,7 +47,9 @@ import { textReplacementExtension, runTextReplacement } from './replacements/ext
 import type { EditorView } from '@codemirror/view';
 
 export default class TextMapperPlugin extends Plugin {
-  settings: TextMapperSettings;
+  // `declare`: Plugin now types `settings` itself, and redeclaring it without
+  // an initializer would shadow the base property.
+  declare settings: TextMapperSettings;
   aiSettings: AiPluginSettings;
   promptManager!: PromptManager;
   gmPromptManager!: PromptManager;
@@ -846,7 +848,7 @@ export default class TextMapperPlugin extends Plugin {
       await leaf.setViewState({ type: VIEW_TYPE_TAG_TALLY, active: true });
     }
 
-    workspace.revealLeaf(leaf);
+    await workspace.revealLeaf(leaf);
   }
 
   async activateDocumentationView() {
@@ -864,7 +866,7 @@ export default class TextMapperPlugin extends Plugin {
       await leaf.setViewState({ type: VIEW_TYPE_DOCUMENTATION, active: true });
     }
 
-    workspace.revealLeaf(leaf);
+    await workspace.revealLeaf(leaf);
   }
 
   async openMarkdownFileInSidebar(): Promise<void> {
@@ -922,7 +924,7 @@ export default class TextMapperPlugin extends Plugin {
       }
     }
 
-    workspace.revealLeaf(leaf);
+    await workspace.revealLeaf(leaf);
   }
 
   async createCharacterSheet(): Promise<void> {

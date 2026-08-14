@@ -28,7 +28,10 @@ export function useRulebookSearch(entries: SearchEntry[] | Ref<SearchEntry[]>) {
   )
   const fuse = computed(() => createDocsFuse(sourceEntries.value))
 
-  let timer: ReturnType<typeof setTimeout> | null = null
+  // Typed as number, not ReturnType<typeof setTimeout>: with @types/node in
+  // scope ReturnType picks Node's overload (NodeJS.Timeout), while
+  // window.setTimeout below actually returns the DOM's number.
+  let timer: number | null = null
   watch(query, (q) => {
     if (timer) window.clearTimeout(timer)
     timer = window.setTimeout(() => {

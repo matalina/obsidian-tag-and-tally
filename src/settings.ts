@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, PluginSettingTab, type SettingDefinitionItem } from "obsidian";
 import type TextMapperPlugin from "./main";
 import { renderAiSettings } from "./ai/settingsTab";
 import { renderTextReplacementSettings } from "./replacements/settingsTab";
@@ -30,6 +30,55 @@ export const DEFAULT_SETTINGS: TextMapperSettings = {
     textReplacements: [],
 };
 
+/**
+ * Folder-path settings. Each is a plain text field over a settings key, and
+ * each optionally reloads whatever reads that folder once the value changes.
+ * Declared as data so getSettingDefinitions() and setControlValue() cannot
+ * drift apart.
+ */
+const FOLDER_SETTINGS: {
+    key: keyof TextMapperSettings;
+    name: string;
+    desc: string;
+    placeholder: string;
+    reload?: (plugin: TextMapperPlugin) => Promise<void> | undefined;
+}[] = [
+    {
+        key: "saveLocation",
+        name: "Save location",
+        desc: "Folder path where PNG exports will be saved (default: _saved-maps). Use an empty string to save in the same folder as the current note.",
+        placeholder: "_saved-maps",
+    },
+    {
+        key: "customTablesFolder",
+        name: "Custom tables folder",
+        desc: "Folder path where custom table markdown files are stored (default: _tables). Tables should be defined with '## table name' followed by a markdown table.",
+        placeholder: "_tables",
+        reload: (plugin) => plugin.reloadCustomTables?.(),
+    },
+    {
+        key: "systemPromptFolder",
+        name: "System prompt folder",
+        desc: "Folder path where slash-command system prompts are stored (default: _system/prompts). Each markdown file is invokable as /<filename> at the start of a chat message; optional frontmatter 'name' and 'triggers' give it a display label and aliases.",
+        placeholder: "_system/prompts",
+        reload: (plugin) => plugin.reloadSystemPrompts?.(),
+    },
+    {
+        key: "globalPromptFolder",
+        name: "Global prompt folder",
+        desc: "Folder path where always-on system prompts are stored (default: _system/global). Every markdown file in this folder is appended to the system prompt on every chat turn, after the selected GM personality. Use this for behavior rules, formatting preferences, or vault-wide instructions that should always apply.",
+        placeholder: "_system/global",
+        reload: (plugin) => plugin.reloadGlobalPrompts?.(),
+    },
+    {
+        key: "gmPersonalityFolder",
+        name: "GM personality folder",
+        desc: "Folder path where GM personality prompts are stored (default: _system/gm). Each markdown file becomes a selectable option in the AI chat's GM dropdown. Session defaults to 'System Default' (no personality) on new or cleared chats.",
+        placeholder: "_system/gm",
+        reload: (plugin) => plugin.reloadGmPersonalities?.(),
+    },
+];
+
 export class TextMapperSettingTab extends PluginSettingTab {
     plugin: TextMapperPlugin;
 
@@ -38,104 +87,81 @@ export class TextMapperSettingTab extends PluginSettingTab {
         this.plugin = plugin;
     }
 
-    display(): void {
-        const { containerEl } = this;
+    /**
+     * Declarative definitions, so these settings are indexed by Obsidian's
+     * settings search. Obsidian calls this once when the tab is registered
+     * (for the search index) and again on every render.
+     *
+     * The text-replacement and AI sections stay imperative: both render a
+     * variable number of rows with add/remove affordances, which the control
+     * types do not model. They go through `render`, which hands back the
+     * group's own list element so they build into the right place.
+     */
+    getSettingDefinitions(): SettingDefinitionItem[] {
+        return [
+            {
+                type: "group",
+                heading: "Text Mapper",
+                items: [
+                    ...FOLDER_SETTINGS.map((s) => ({
+                        name: s.name,
+                        desc: s.desc,
+                        control: {
+                            type: "text" as const,
+                            key: s.key,
+                            placeholder: s.placeholder,
+                        },
+                    })),
+                    {
+                        name: "Plugin version",
+                        desc: `Tag and Tally plugin v${this.plugin.manifest.version}`,
+                    },
+                ],
+            },
+            {
+                name: "Text replacements",
+                searchable: false,
+                render: (_setting, group) => {
+                    // update(), not display(): these sections add and remove
+                    // rows, which changes the shape of the definitions. display()
+                    // is also deprecated as of 1.13 and is never called while
+                    // getSettingDefinitions() returns anything.
+                    renderTextReplacementSettings(group.listEl, this.plugin, () =>
+                        this.update(),
+                    );
+                },
+            },
+            {
+                name: "AI",
+                searchable: false,
+                render: (_setting, group) => {
+                    renderAiSettings(group.listEl, this.plugin, () => this.update());
+                },
+            },
+        ];
+    }
 
-        containerEl.empty();
+    /**
+     * Normalize folder paths and refresh whatever reads them.
+     *
+     * The default implementation just writes the key straight to
+     * plugin.settings; these paths need leading/trailing slashes stripped
+     * first, and several have a loader that must re-run afterwards.
+     */
+    async setControlValue(key: string, value: unknown): Promise<void> {
+        const folder = FOLDER_SETTINGS.find((s) => s.key === key);
+        if (!folder) {
+            await super.setControlValue(key, value);
+            return;
+        }
 
-        new Setting(containerEl).setName("Text Mapper").setHeading();
-
-        new Setting(containerEl)
-            .setName("Save location")
-            .setDesc("Folder path where PNG exports will be saved (default: _saved-maps). Use an empty string to save in the same folder as the current note.")
-            .addText((text) =>
-                text
-                    .setPlaceholder("_saved-maps")
-                    .setValue(this.plugin.settings.saveLocation)
-                    .onChange(async (value) => {
-                        // Normalize the path: remove leading/trailing slashes, but keep internal structure
-                        const normalized = value.trim().replace(/^\/+|\/+$/g, "");
-                        this.plugin.settings.saveLocation = normalized;
-                        await this.plugin.saveSettings();
-                    })
-            );
-
-        new Setting(containerEl)
-            .setName("Custom tables folder")
-            .setDesc("Folder path where custom table markdown files are stored (default: _tables). Tables should be defined with '## table name' followed by a markdown table.")
-            .addText((text) =>
-                text
-                    .setPlaceholder("_tables")
-                    .setValue(this.plugin.settings.customTablesFolder)
-                    .onChange(async (value) => {
-                        // Normalize the path: remove leading/trailing slashes, but keep internal structure
-                        const normalized = value.trim().replace(/^\/+|\/+$/g, "");
-                        this.plugin.settings.customTablesFolder = normalized;
-                        await this.plugin.saveSettings();
-                        // Reload custom tables when setting changes
-                        if (this.plugin.reloadCustomTables) {
-                            await this.plugin.reloadCustomTables();
-                        }
-                    })
-            );
-
-        new Setting(containerEl)
-            .setName("System prompt folder")
-            .setDesc("Folder path where slash-command system prompts are stored (default: _system/prompts). Each markdown file is invokable as /<filename> at the start of a chat message; optional frontmatter 'name' and 'triggers' give it a display label and aliases.")
-            .addText((text) =>
-                text
-                    .setPlaceholder("_system/prompts")
-                    .setValue(this.plugin.settings.systemPromptFolder)
-                    .onChange(async (value) => {
-                        const normalized = value.trim().replace(/^\/+|\/+$/g, "");
-                        this.plugin.settings.systemPromptFolder = normalized;
-                        await this.plugin.saveSettings();
-                        if (this.plugin.reloadSystemPrompts) {
-                            await this.plugin.reloadSystemPrompts();
-                        }
-                    })
-            );
-
-        new Setting(containerEl)
-            .setName("Global prompt folder")
-            .setDesc("Folder path where always-on system prompts are stored (default: _system/global). Every markdown file in this folder is appended to the system prompt on every chat turn, after the selected GM personality. Use this for behavior rules, formatting preferences, or vault-wide instructions that should always apply.")
-            .addText((text) =>
-                text
-                    .setPlaceholder("_system/global")
-                    .setValue(this.plugin.settings.globalPromptFolder)
-                    .onChange(async (value) => {
-                        const normalized = value.trim().replace(/^\/+|\/+$/g, "");
-                        this.plugin.settings.globalPromptFolder = normalized;
-                        await this.plugin.saveSettings();
-                        if (this.plugin.reloadGlobalPrompts) {
-                            await this.plugin.reloadGlobalPrompts();
-                        }
-                    })
-            );
-
-        new Setting(containerEl)
-            .setName("GM personality folder")
-            .setDesc("Folder path where GM personality prompts are stored (default: _system/gm). Each markdown file becomes a selectable option in the AI chat's GM dropdown. Session defaults to 'System Default' (no personality) on new or cleared chats.")
-            .addText((text) =>
-                text
-                    .setPlaceholder("_system/gm")
-                    .setValue(this.plugin.settings.gmPersonalityFolder)
-                    .onChange(async (value) => {
-                        const normalized = value.trim().replace(/^\/+|\/+$/g, "");
-                        this.plugin.settings.gmPersonalityFolder = normalized;
-                        await this.plugin.saveSettings();
-                        if (this.plugin.reloadGmPersonalities) {
-                            await this.plugin.reloadGmPersonalities();
-                        }
-                    })
-            );
-
-        new Setting(containerEl)
-            .setName("Plugin version")
-            .setDesc(`Tag and Tally plugin v${this.plugin.manifest.version}`);
-
-        renderTextReplacementSettings(containerEl, this.plugin, () => this.display());
-
-        renderAiSettings(containerEl, this.plugin, () => this.display());
+        // These are all text controls, so a non-string here means a wiring
+        // mistake rather than user input; String() on an object would silently
+        // persist "[object Object]" as a folder path.
+        const raw = typeof value === "string" ? value : "";
+        const normalized = raw.trim().replace(/^\/+|\/+$/g, "");
+        (this.plugin.settings[folder.key] as string) = normalized;
+        await this.plugin.saveSettings();
+        await folder.reload?.(this.plugin);
     }
 }

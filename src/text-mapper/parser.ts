@@ -165,7 +165,10 @@ interface MapOptions {
   'start-position'?: CityStartAnchor;
   'city-start'?: CityStartAnchor;
   boundary?: { w: number; h: number };
-  'centered-at'?: { x: number; y: number };
+  // Either hex coordinates ("option centered-at 0402" / "0402 05 10") or, on a
+  // point-crawl map, the id of the node to centre on ("option centered-at Foo").
+  // See the parser branch for `centered-at`, which stores both forms.
+  'centered-at'?: { x: number; y: number } | string;
   'center-content'?: boolean;
   zoom?: number;
 }

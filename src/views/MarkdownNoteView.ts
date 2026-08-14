@@ -3,7 +3,9 @@ import type TextMapperPlugin from "../main";
 
 export const VIEW_TYPE_MARKDOWN_NOTE = "tag-tally-markdown-note";
 
-interface MarkdownNoteViewState {
+// Index signature required by ItemView.getState(), which returns
+// Record<string, unknown>.
+interface MarkdownNoteViewState extends Record<string, unknown> {
     filePath?: string;
 }
 
