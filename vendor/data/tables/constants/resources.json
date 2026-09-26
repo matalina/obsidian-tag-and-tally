@@ -475,6 +475,85 @@
       "special": "stabilizes magic"
     }
   },
+  "gemstoneResources": {
+    "quartz": {
+      "name": "Quartz",
+      "rarity": "Common",
+      "descriptor": "clear",
+      "resourceType": "Gemstone",
+      "special": "refracts basic light"
+    },
+    "agate": {
+      "name": "Agate",
+      "rarity": "Common",
+      "descriptor": "banded",
+      "resourceType": "Gemstone",
+      "special": "resists minor friction"
+    },
+    "amethyst": {
+      "name": "Amethyst",
+      "rarity": "Uncommon",
+      "descriptor": "soothing",
+      "resourceType": "Gemstone",
+      "special": "calms raw energy"
+    },
+    "garnet": {
+      "name": "Garnet",
+      "rarity": "Uncommon",
+      "descriptor": "dense",
+      "resourceType": "Gemstone",
+      "special": "anchors heat"
+    },
+    "sapphire": {
+      "name": "Sapphire",
+      "rarity": "Rare",
+      "descriptor": "brilliant",
+      "resourceType": "Gemstone",
+      "special": "focuses elemental currents"
+    },
+    "ruby": {
+      "name": "Ruby",
+      "rarity": "Rare",
+      "descriptor": "radiant",
+      "resourceType": "Gemstone",
+      "special": "amplifies thermal forces"
+    },
+    "diamond": {
+      "name": "Diamond",
+      "rarity": "Legendary",
+      "descriptor": "indestructible",
+      "resourceType": "Gemstone",
+      "special": "refracts pure magic"
+    },
+    "glowSpur": {
+      "name": "Glow-Spur",
+      "rarity": "Common",
+      "descriptor": "luminescent",
+      "resourceType": "Gemstone",
+      "special": "emits soft light in pitch darkness"
+    },
+    "resonanceAmethyst": {
+      "name": "Resonance Amethyst",
+      "rarity": "Uncommon",
+      "descriptor": "vibrating",
+      "resourceType": "Gemstone",
+      "special": "detects ambient spellcasting"
+    },
+    "voidCore": {
+      "name": "Void-Core",
+      "rarity": "Rare",
+      "descriptor": "light-absorbing",
+      "resourceType": "Gemstone",
+      "special": "dampens surrounding illumination"
+    },
+    "dragonHeartRuby": {
+      "name": "Dragon-Heart Ruby",
+      "rarity": "Legendary",
+      "descriptor": "pulsating",
+      "resourceType": "Gemstone",
+      "special": "radiates intense heat"
+    }
+  },
   "woodResources": {
     "oak": {
       "name": "Oak",

@@ -1,7 +1,12 @@
 import { App, PluginSettingTab, type SettingDefinitionItem } from "obsidian";
 import type TextMapperPlugin from "./main";
-import { renderAiSettings } from "./ai/settingsTab";
-import { renderTextReplacementSettings } from "./replacements/settingsTab";
+import {
+  aiSettingDefinitions,
+  getAiControlValue,
+  isAiControlKey,
+  setAiControlValue,
+} from "./ai/settingsTab";
+import { textReplacementSettingDefinitions } from "./replacements/settingsTab";
 
 export interface TextReplacement {
     trigger: string;
@@ -92,76 +97,79 @@ export class TextMapperSettingTab extends PluginSettingTab {
      * settings search. Obsidian calls this once when the tab is registered
      * (for the search index) and again on every render.
      *
-     * The text-replacement and AI sections stay imperative: both render a
-     * variable number of rows with add/remove affordances, which the control
-     * types do not model. They go through `render`, which hands back the
-     * group's own list element so they build into the right place.
+     * Everything is declared here rather than drawn by hand. A `render`
+     * callback may only build into the `Setting` row it is handed: Obsidian
+     * ends each group with `listEl.setChildrenInPlace(<registered rows>)`, so
+     * anything a callback appends to the group's `listEl` is discarded as soon
+     * as the group finishes rendering.
      */
     getSettingDefinitions(): SettingDefinitionItem[] {
         return [
             {
                 type: "group",
-                heading: "Text Mapper",
-                items: [
-                    ...FOLDER_SETTINGS.map((s) => ({
-                        name: s.name,
-                        desc: s.desc,
-                        control: {
-                            type: "text" as const,
-                            key: s.key,
-                            placeholder: s.placeholder,
-                        },
-                    })),
-                    {
-                        name: "Plugin version",
-                        desc: `Tag and Tally plugin v${this.plugin.manifest.version}`,
+                heading: "Folders",
+                items: FOLDER_SETTINGS.map((s) => ({
+                    name: s.name,
+                    desc: s.desc,
+                    control: {
+                        type: "text" as const,
+                        key: s.key,
+                        placeholder: s.placeholder,
                     },
-                ],
+                })),
             },
+            // Not part of the folder group — a bare top-level item, which
+            // Obsidian renders in its own implicit unheaded group.
             {
-                name: "Text replacements",
-                searchable: false,
-                render: (_setting, group) => {
-                    // update(), not display(): these sections add and remove
-                    // rows, which changes the shape of the definitions. display()
-                    // is also deprecated as of 1.13 and is never called while
-                    // getSettingDefinitions() returns anything.
-                    renderTextReplacementSettings(group.listEl, this.plugin, () =>
-                        this.update(),
-                    );
-                },
+                name: "Plugin version",
+                desc: `Tag and Tally plugin v${this.plugin.manifest.version}`,
             },
-            {
-                name: "AI",
-                searchable: false,
-                render: (_setting, group) => {
-                    renderAiSettings(group.listEl, this.plugin, () => this.update());
-                },
-            },
+            // update(), not display(): these sections add and remove rows,
+            // which changes the shape of the definitions.
+            ...textReplacementSettingDefinitions(this.plugin, () => this.update()),
+            ...aiSettingDefinitions(this.plugin),
         ];
     }
 
     /**
-     * Normalize folder paths and refresh whatever reads them.
+     * AI settings live in `plugin.aiSettings`; everything else in
+     * `plugin.settings`. The base implementation only knows about the latter.
+     */
+    getControlValue(key: string): unknown {
+        if (isAiControlKey(key)) {
+            return getAiControlValue(this.plugin, key);
+        }
+        return this.plugin.settings[key as keyof TextMapperSettings];
+    }
+
+    /**
+     * Route each key to its own storage and normalize on the way in.
      *
-     * The default implementation just writes the key straight to
-     * plugin.settings; these paths need leading/trailing slashes stripped
-     * first, and several have a loader that must re-run afterwards.
+     * Deliberately never calls `super.setControlValue()`: the base
+     * implementation persists with `saveData(plugin.settings)`, which would
+     * drop the `ai` block and every other key data.json holds. The plugin's
+     * own `saveSettings()`/`saveAiSettings()` read-merge-write instead.
      */
     async setControlValue(key: string, value: unknown): Promise<void> {
-        const folder = FOLDER_SETTINGS.find((s) => s.key === key);
-        if (!folder) {
-            await super.setControlValue(key, value);
+        if (isAiControlKey(key)) {
+            await setAiControlValue(this.plugin, key, value);
             return;
         }
 
-        // These are all text controls, so a non-string here means a wiring
-        // mistake rather than user input; String() on an object would silently
-        // persist "[object Object]" as a folder path.
-        const raw = typeof value === "string" ? value : "";
-        const normalized = raw.trim().replace(/^\/+|\/+$/g, "");
-        (this.plugin.settings[folder.key] as string) = normalized;
+        const folder = FOLDER_SETTINGS.find((s) => s.key === key);
+        if (folder) {
+            // These are all text controls, so a non-string here means a wiring
+            // mistake rather than user input; String() on an object would silently
+            // persist "[object Object]" as a folder path.
+            const raw = typeof value === "string" ? value : "";
+            const normalized = raw.trim().replace(/^\/+|\/+$/g, "");
+            (this.plugin.settings[folder.key] as string) = normalized;
+            await this.plugin.saveSettings();
+            await folder.reload?.(this.plugin);
+            return;
+        }
+
+        (this.plugin.settings as unknown as Record<string, unknown>)[key] = value;
         await this.plugin.saveSettings();
-        await folder.reload?.(this.plugin);
     }
 }

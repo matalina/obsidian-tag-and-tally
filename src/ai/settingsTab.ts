@@ -1,219 +1,219 @@
-import { Setting } from "obsidian";
+import type { Setting, SettingDefinitionItem } from "obsidian";
 import type TextMapperPlugin from "../main";
-import type { AccessMode } from "./settings";
+import { DEFAULT_AI_SETTINGS, type AiPluginSettings } from "./settings";
 
 /**
- * Render the Tag and Tally AI settings section into an existing settings tab container.
- * Called from the main TextMapperSettingTab so AI settings live under the same
- * "Tag and Tally" pane in Obsidian's Settings panel (manifest name is shared
- * across all tabs for a single plugin, so two tabs would both display as
- * "Tag and Tally" — merge them into one instead).
- *
- * `rerender` is invoked when the access-mode dropdown toggles between
- * whole_vault / folders / files so the conditional inputs appear.
+ * AI settings live in `plugin.aiSettings` (persisted under the `ai` key of
+ * data.json), not in `plugin.settings`, so their control keys carry this prefix
+ * and the settings tab routes them here instead of writing them straight to the
+ * main settings object.
  */
-export function renderAiSettings(
-  containerEl: HTMLElement,
+const AI_KEY_PREFIX = "ai.";
+
+/** Stored as a string[], edited as one entry per line in a textarea. */
+const LINE_LISTS = new Set<keyof AiPluginSettings>(["allowedFolders", "allowedFiles"]);
+
+/** Numeric, and only meaningful above zero. */
+const POSITIVE_NUMBERS = new Set<keyof AiPluginSettings>([
+  "maxToolOutputChars",
+  "maxSearchMatches",
+]);
+
+/** Trimmed, and falls back to the packaged default when cleared. */
+const TRIMMED_WITH_DEFAULT = new Set<keyof AiPluginSettings>([
+  "conversationFolder",
+  "summaryPromptFile",
+  "evalPromptFile",
+  "askPromptFile",
+  "rulePromptFile",
+]);
+
+/** Trimmed, but may legitimately be left empty. */
+const TRIMMED = new Set<keyof AiPluginSettings>(["lmStudioBaseUrl", "model"]);
+
+export function isAiControlKey(key: string): boolean {
+  return key.startsWith(AI_KEY_PREFIX);
+}
+
+function aiKey(key: string): keyof AiPluginSettings {
+  return key.slice(AI_KEY_PREFIX.length) as keyof AiPluginSettings;
+}
+
+export function getAiControlValue(
   plugin: TextMapperPlugin,
-  rerender: () => void,
-): void {
-  containerEl.createEl("h2", { text: "Tag and Tally AI" });
-  containerEl.createEl("p", {
-    text: "Connect to a local LM Studio server (OpenAI-compatible API). Requests use Node networking (desktop), so LM Studio does not need CORS enabled.",
-    cls: "setting-item-description",
-  });
+  key: string,
+): unknown {
+  const k = aiKey(key);
+  if (LINE_LISTS.has(k)) {
+    return (plugin.aiSettings[k] as string[]).join("\n");
+  }
+  return plugin.aiSettings[k];
+}
 
-  new Setting(containerEl)
-    .setName("LM Studio base URL")
-    .setDesc("Must include /v1, e.g. http://127.0.0.1:1234/v1")
-    .addText((text) =>
-      text
-        .setPlaceholder("http://127.0.0.1:1234/v1")
-        .setValue(plugin.aiSettings.lmStudioBaseUrl)
-        .onChange(async (v) => {
-          plugin.aiSettings.lmStudioBaseUrl = v.trim();
-          await plugin.saveAiSettings();
-        }),
-    );
+export async function setAiControlValue(
+  plugin: TextMapperPlugin,
+  key: string,
+  value: unknown,
+): Promise<void> {
+  const k = aiKey(key);
+  const ai = plugin.aiSettings;
 
-  new Setting(containerEl)
-    .setName("Model")
-    .setDesc(
-      "Exact model id as shown in LM Studio (load the model there first).",
-    )
-    .addText((text) =>
-      text.setValue(plugin.aiSettings.model).onChange(async (v) => {
-        plugin.aiSettings.model = v.trim();
-        await plugin.saveAiSettings();
-      }),
-    );
-
-  new Setting(containerEl)
-    .setName("API key (optional)")
-    .setDesc(
-      "LM Studio often accepts any non-empty key or none; leave blank if not required.",
-    )
-    .addText((text) => {
-      text.inputEl.type = "password";
-      text.setValue(plugin.aiSettings.apiKey).onChange(async (v) => {
-        plugin.aiSettings.apiKey = v;
-        await plugin.saveAiSettings();
-      });
-    });
-
-  new Setting(containerEl)
-    .setName("Access mode")
-    .setDesc("What vault paths tools may read, write, and search.")
-    .addDropdown((dd) =>
-      dd
-        .addOption("whole_vault", "Whole vault")
-        .addOption("folders", "Specific folders only")
-        .addOption("files", "Specific files only")
-        .setValue(plugin.aiSettings.accessMode)
-        .onChange(async (v) => {
-          plugin.aiSettings.accessMode = v as AccessMode;
-          await plugin.saveAiSettings();
-          rerender();
-        }),
-    );
-
-  if (plugin.aiSettings.accessMode === "folders") {
-    new Setting(containerEl)
-      .setName("Allowed folders")
-      .setDesc("One vault-relative folder per line, e.g. Rules or GM/Secrets")
-      .addTextArea((ta) => {
-        ta.setValue(plugin.aiSettings.allowedFolders.join("\n"));
-        ta.inputEl.rows = 6;
-        ta.onChange(async (v) => {
-          plugin.aiSettings.allowedFolders = v
-            .split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean);
-          await plugin.saveAiSettings();
-        });
-      });
+  if (LINE_LISTS.has(k)) {
+    (ai[k] as string[]) = (typeof value === "string" ? value : "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  } else if (POSITIVE_NUMBERS.has(k)) {
+    // The number control's `min` already rejects these inline; this keeps a
+    // bad value from being persisted if it ever arrives another way.
+    const n =
+      typeof value === "number"
+        ? value
+        : typeof value === "string"
+          ? Number.parseInt(value, 10)
+          : Number.NaN;
+    if (Number.isNaN(n) || n <= 0) return;
+    (ai[k] as number) = n;
+  } else if (TRIMMED_WITH_DEFAULT.has(k)) {
+    const trimmed = (typeof value === "string" ? value : "").trim();
+    (ai[k] as string) = trimmed || (DEFAULT_AI_SETTINGS[k] as string);
+  } else if (TRIMMED.has(k)) {
+    (ai[k] as string) = (typeof value === "string" ? value : "").trim();
+  } else {
+    (ai[k] as string) = typeof value === "string" ? value : "";
   }
 
-  if (plugin.aiSettings.accessMode === "files") {
-    new Setting(containerEl)
-      .setName("Allowed files")
-      .setDesc("One vault-relative path per line")
-      .addTextArea((ta) => {
-        ta.setValue(plugin.aiSettings.allowedFiles.join("\n"));
-        ta.inputEl.rows = 8;
-        ta.onChange(async (v) => {
-          plugin.aiSettings.allowedFiles = v
-            .split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean);
-          await plugin.saveAiSettings();
-        });
-      });
-  }
+  await plugin.saveAiSettings();
+}
 
-  new Setting(containerEl)
-    .setName("Conversation folder")
-    .setDesc(
-      "Saved chat logs go here. This folder is always readable/writable by tools for logs and when you ask about past chats.",
-    )
-    .addText((text) =>
-      text
-        .setValue(plugin.aiSettings.conversationFolder)
-        .onChange(async (v) => {
-          plugin.aiSettings.conversationFolder = v.trim() || "_chat";
-          await plugin.saveAiSettings();
-        }),
-    );
-
-  new Setting(containerEl)
-    .setName("Max chars per read_file result")
-    .addText((text) =>
-      text
-        .setValue(String(plugin.aiSettings.maxToolOutputChars))
-        .onChange(async (v) => {
-          const n = parseInt(v, 10);
-          if (!Number.isNaN(n) && n > 0) {
-            plugin.aiSettings.maxToolOutputChars = n;
-            await plugin.saveAiSettings();
-          }
-        }),
-    );
-
-  new Setting(containerEl).setName("Max search matches").addText((text) =>
-    text
-      .setValue(String(plugin.aiSettings.maxSearchMatches))
-      .onChange(async (v) => {
-        const n = parseInt(v, 10);
-        if (!Number.isNaN(n) && n > 0) {
-          plugin.aiSettings.maxSearchMatches = n;
-          await plugin.saveAiSettings();
-        }
-      }),
-  );
-
-  containerEl.createEl("h3", { text: "Inline AI commands" });
-  containerEl.createEl("p", {
-    text: "The inline `ai:*` commands always send a built-in base prompt (marker location, resolution-block format, character-context awareness, etc.). The files below supply the user-style portion (length, tone, output format) appended after the base. Files are looked up in the system prompt folder (default: _system/prompts); if a file isn't found, a built-in default user-style prompt is used.",
-    cls: "setting-item-description",
-  });
-
-  new Setting(containerEl)
-    .setName("Summary prompt filename")
-    .setDesc(
-      "Filename (without .md) inside the system prompt folder (default: _system/prompts) supplying the user-style portion of `ai:summary` (appended to the built-in base).",
-    )
-    .addText((text) =>
-      text
-        .setPlaceholder("summary")
-        .setValue(plugin.aiSettings.summaryPromptFile)
-        .onChange(async (v) => {
-          plugin.aiSettings.summaryPromptFile = v.trim() || "summary";
-          await plugin.saveAiSettings();
-        }),
-    );
-
-  new Setting(containerEl)
-    .setName("Eval prompt filename")
-    .setDesc(
-      "Filename (without .md) inside the system prompt folder (default: _system/prompts) supplying the user-style portion of `ai:eval` (appended to the built-in base).",
-    )
-    .addText((text) =>
-      text
-        .setPlaceholder("eval")
-        .setValue(plugin.aiSettings.evalPromptFile)
-        .onChange(async (v) => {
-          plugin.aiSettings.evalPromptFile = v.trim() || "eval";
-          await plugin.saveAiSettings();
-        }),
-    );
-
-  new Setting(containerEl)
-    .setName("Ask prompt filename")
-    .setDesc(
-      "Filename (without .md) inside the system prompt folder supplying the user-style portion of `ai:ask`. The question is the paragraph immediately above the marker; the rest of the note is sent as context.",
-    )
-    .addText((text) =>
-      text
-        .setPlaceholder("ask")
-        .setValue(plugin.aiSettings.askPromptFile)
-        .onChange(async (v) => {
-          plugin.aiSettings.askPromptFile = v.trim() || "ask";
-          await plugin.saveAiSettings();
-        }),
-    );
-
-  new Setting(containerEl)
-    .setName("Rule prompt filename")
-    .setDesc(
-      "Filename (without .md) inside the system prompt folder supplying the user-style portion of `ai:rule`. The question is the paragraph immediately above the marker; the bundled Tag & Tally rulebook is sent as context (the rest of the note is NOT sent).",
-    )
-    .addText((text) =>
-      text
-        .setPlaceholder("rule")
-        .setValue(plugin.aiSettings.rulePromptFile)
-        .onChange(async (v) => {
-          plugin.aiSettings.rulePromptFile = v.trim() || "rule";
-          await plugin.saveAiSettings();
-        }),
-    );
+/**
+ * Declarative definitions for the AI section of the settings tab.
+ *
+ * These live under the same "Tag and Tally" pane as the rest of the plugin's
+ * settings: the manifest name is shared across a plugin's tabs, so two tabs
+ * would both display as "Tag and Tally" — merge them into one instead.
+ *
+ * The access-mode dropdown drives the `visible` predicates on the allowed
+ * folders/files inputs. No manual re-render is needed: Obsidian calls
+ * `refreshDomState()` after every control change, which re-evaluates them.
+ */
+export function aiSettingDefinitions(
+  plugin: TextMapperPlugin,
+): SettingDefinitionItem[] {
+  return [
+    {
+      type: "group",
+      heading: "Tag and Tally AI",
+      items: [
+        {
+          name: "LM Studio connection",
+          desc: "Connect to a local LM Studio server (OpenAI-compatible API). Requests use Node networking (desktop), so LM Studio does not need CORS enabled.",
+        },
+        {
+          name: "LM Studio base URL",
+          desc: "Must include /v1, e.g. http://127.0.0.1:1234/v1",
+          control: {
+            type: "text",
+            key: "ai.lmStudioBaseUrl",
+            placeholder: "http://127.0.0.1:1234/v1",
+          },
+        },
+        {
+          name: "Model",
+          desc: "Exact model id as shown in LM Studio (load the model there first).",
+          control: { type: "text", key: "ai.model" },
+        },
+        {
+          name: "API key (optional)",
+          desc: "LM Studio often accepts any non-empty key or none; leave blank if not required.",
+          // Rendered by hand because there is no password control type and the
+          // key should not sit on screen in plain text. Builds into the row it
+          // is given, which survives the group's setChildrenInPlace pass.
+          render: (setting: Setting) => {
+            setting.addText((text) => {
+              text.inputEl.type = "password";
+              text.setValue(plugin.aiSettings.apiKey).onChange((v) => {
+                plugin.aiSettings.apiKey = v;
+                plugin.saveAiSettings().catch((err: unknown) => {
+                  console.error(err);
+                });
+              });
+            });
+          },
+        },
+        {
+          name: "Access mode",
+          desc: "What vault paths tools may read, write, and search.",
+          control: {
+            type: "dropdown",
+            key: "ai.accessMode",
+            options: {
+              whole_vault: "Whole vault",
+              folders: "Specific folders only",
+              files: "Specific files only",
+            },
+          },
+        },
+        {
+          name: "Allowed folders",
+          desc: "One vault-relative folder per line, e.g. Rules or GM/Secrets",
+          visible: () => plugin.aiSettings.accessMode === "folders",
+          control: { type: "textarea", key: "ai.allowedFolders", rows: 6 },
+        },
+        {
+          name: "Allowed files",
+          desc: "One vault-relative path per line",
+          visible: () => plugin.aiSettings.accessMode === "files",
+          control: { type: "textarea", key: "ai.allowedFiles", rows: 8 },
+        },
+        {
+          name: "Conversation folder",
+          desc: "Saved chat logs go here. This folder is always readable/writable by tools for logs and when you ask about past chats.",
+          control: { type: "text", key: "ai.conversationFolder" },
+        },
+        {
+          name: "Max chars per read_file result",
+          control: { type: "number", key: "ai.maxToolOutputChars", min: 1 },
+        },
+        {
+          name: "Max search matches",
+          control: { type: "number", key: "ai.maxSearchMatches", min: 1 },
+        },
+      ],
+    },
+    {
+      type: "group",
+      heading: "Inline AI commands",
+      items: [
+        {
+          name: "How inline commands build their prompt",
+          desc: "The inline `ai:*` commands always send a built-in base prompt (marker location, resolution-block format, character-context awareness, etc.). The files below supply the user-style portion (length, tone, output format) appended after the base. Files are looked up in the system prompt folder (default: _system/prompts); if a file isn't found, a built-in default user-style prompt is used.",
+        },
+        {
+          name: "Summary prompt filename",
+          desc: "Filename (without .md) inside the system prompt folder (default: _system/prompts) supplying the user-style portion of `ai:summary` (appended to the built-in base).",
+          control: {
+            type: "text",
+            key: "ai.summaryPromptFile",
+            placeholder: "summary",
+          },
+        },
+        {
+          name: "Eval prompt filename",
+          desc: "Filename (without .md) inside the system prompt folder (default: _system/prompts) supplying the user-style portion of `ai:eval` (appended to the built-in base).",
+          control: { type: "text", key: "ai.evalPromptFile", placeholder: "eval" },
+        },
+        {
+          name: "Ask prompt filename",
+          desc: "Filename (without .md) inside the system prompt folder supplying the user-style portion of `ai:ask`. The question is the paragraph immediately above the marker; the rest of the note is sent as context.",
+          control: { type: "text", key: "ai.askPromptFile", placeholder: "ask" },
+        },
+        {
+          name: "Rule prompt filename",
+          desc: "Filename (without .md) inside the system prompt folder supplying the user-style portion of `ai:rule`. The question is the paragraph immediately above the marker; the bundled Tag & Tally rulebook is sent as context (the rest of the note is NOT sent).",
+          control: { type: "text", key: "ai.rulePromptFile", placeholder: "rule" },
+        },
+      ],
+    },
+  ];
 }

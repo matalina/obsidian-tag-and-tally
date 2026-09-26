@@ -12,19 +12,17 @@ interface ResourceData {
 function getAllResources(): ResourceData[] {
     const allResources: ResourceData[] = [];
     
-    // Add all resource categories
+    // Only world resources are randomly generated. Creature parts are harvested
+    // off a specific creature, so they are never "found". Essence is the one
+    // exception — it is a creature part that also occurs as a natural resource.
     const categories = [
-        resourcesData.essenceResources,
-        resourcesData.organicCreatureParts,
-        resourcesData.glandFluidCreatureParts,
-        resourcesData.constructCreatureParts,
-        resourcesData.magicalCreatureParts,
-        resourcesData.plantCreatureParts,
         resourcesData.oreResources,
+        resourcesData.gemstoneResources,
         resourcesData.woodResources,
         resourcesData.fiberResources,
         resourcesData.liquidResources,
         resourcesData.plantResources,
+        resourcesData.essenceResources,
     ];
     
     for (const category of categories) {
