@@ -2,9 +2,21 @@ import { App, TFile } from 'obsidian';
 import { SENTENCE_TEMPLATES, escapeMarkdownOpeningBrackets, generateSentenceWithTags } from './utils';
 import { generateSentenceByType } from './generator';
 import { generateSpellSentence } from './spell';
+import { parseInlineCall, vaultGenerateInline } from '../content/inline';
 
-export const SENTENCE_REGEX = /`sentence\s*:\s*([\w-]+)(?:\s*:\s*([\w-]+))?`/;
-export const SENTENCE_REGEX_G = /`sentence\s*:\s*([\w-]+)(?:\s*:\s*([\w-]+))?`/g;
+/**
+ * `generate: npc setting=modern type-option=class`, and the older
+ * `sentence: npc` / `sentence: npc: modern`. Group 1 is the verb, group 2 the rest.
+ */
+export const SENTENCE_REGEX = /`(sentence|generate)\s*:\s*([^`]+?)\s*`/;
+export const SENTENCE_REGEX_G = /`(sentence|generate)\s*:\s*([^`]+?)\s*`/g;
+
+/** The type and setting of a `sentence:`/`generate:` call, for the bundled sentence code. */
+export function parseSentenceCall(inner: string): { type: string; theme: string } {
+  const oldForm = inner.trim().match(/^([\w-]+)\s*:\s*([\w-]+)$/);
+  const call = oldForm ? { name: oldForm[1], params: { setting: oldForm[2] } } : parseInlineCall(inner);
+  return { type: call.name.trim() || 'scene', theme: (call.params.setting || 'fantasy').toLowerCase() };
+}
 
 interface SentenceOptions {
   app: App;
@@ -16,6 +28,8 @@ interface SentenceOptions {
 }
 
 export class SentenceWidget {
+  /** Everything after `sentence:` / `generate:`. */
+  inner: string;
   sentenceType: string;
   theme: string;
   app: App;
@@ -39,14 +53,17 @@ export class SentenceWidget {
   private parseSentenceType(text: string) {
     const match = text.match(SENTENCE_REGEX);
     if (!match) {
+      this.inner = '';
       this.sentenceType = 'Scene';
       this.theme = 'fantasy';
       return;
     }
+    this.inner = match[2].trim();
+    const call = parseSentenceCall(this.inner);
     // Normalize the sentence type: capitalize first letter, lowercase the rest.
     // Hyphenated types (e.g. blood-magic-trauma) become space-separated capitalized words
     // to match the SENTENCE_TEMPLATES key (e.g. "Blood Magic Trauma").
-    const rawType = match[1].trim();
+    const rawType = call.type;
     if (rawType.includes('-')) {
       this.sentenceType = rawType
         .split('-')
@@ -59,16 +76,14 @@ export class SentenceWidget {
     if (this.sentenceType === 'Npc') this.sentenceType = 'NPC';
     // "wound" becomes "Wound" but map key is "Wounds"
     if (this.sentenceType === 'Wound') this.sentenceType = 'Wounds';
-    // Parse optional theme parameter (second capture group)
-    const rawTheme = match[2]?.trim();
-    if (rawTheme) {
-      this.theme = rawTheme.toLowerCase();
-    } else {
-      this.theme = 'fantasy';
-    }
+    this.theme = call.theme;
   }
 
   private generateSentence(): string {
+    // Vault generators first; the bundled sentence code answers what the vault lacks.
+    const fromVault = vaultGenerateInline(this.inner, this.file?.path);
+    if (fromVault !== null) return fromVault;
+
     const theme = this.theme || 'fantasy';
     let result: string;
 
@@ -111,7 +126,7 @@ export class SentenceWidget {
       lookup: {
         for (let i = this.lineStart; i <= this.lineEnd; i++) {
           // Skip if line doesn't contain the pattern
-          if (!lines[i].includes('sentence:')) continue;
+          if (!/(sentence|generate)\s*:/.test(lines[i])) continue;
 
           // Skip if this line has already been replaced (doesn't match sentence regex anymore)
           if (!SENTENCE_REGEX.test(lines[i])) continue;

@@ -1,74 +1,53 @@
+import type { ContentKind } from "@tag-and-tally/shared-ui/logic";
 import { getTableStore } from "../../tables/store";
-import type { ToolModule } from "./types";
+import type { ToolContext, ToolModule } from "./types";
 
 const MAX_NAMES = 300;
 
-function rulebookNamesBySource(): Map<string, string[]> {
-  const out = new Map<string, string[]>();
-  for (const entry of getTableStore().getTablesBySource()) {
-    out.set(entry.source, [...entry.tableNames].sort());
+type Kind = "tables" | "generators" | "resolutions" | "bundled" | "all";
+const KIND_TO_CONTENT: Record<Exclude<Kind, "bundled" | "all">, ContentKind> = {
+  tables: "table",
+  generators: "generator",
+  resolutions: "resolution",
+};
+
+/** Names grouped by the note they are defined in, optionally only notes whose path contains `source`. */
+function renderVault(ctx: ToolContext, kind: keyof typeof KIND_TO_CONTENT, source?: string): string {
+  const { content } = ctx.plugin;
+  const entries = content.registry
+    .list(KIND_TO_CONTENT[kind], content.defaultSetting())
+    .filter((e) => !source || e.source.toLowerCase().includes(source.toLowerCase()));
+  if (entries.length === 0) {
+    return source ? `No ${kind} in notes matching "${source}".` : `No ${kind} in the vault.`;
   }
-  return out;
+  const bySource = new Map<string, string[]>();
+  for (const e of entries) bySource.set(e.source, [...(bySource.get(e.source) ?? []), e.name]);
+  return capped(`# ${kind}`, [...bySource].sort(([a], [b]) => a.localeCompare(b)));
 }
 
-function allRulebookNames(): Set<string> {
-  const set = new Set<string>();
-  for (const entry of getTableStore().getTablesBySource()) {
-    for (const n of entry.tableNames) set.add(n);
-  }
-  return set;
+/** The bundled tables, which answer names the vault lacks (older notes, the Travel tab). */
+function renderBundled(source?: string): string {
+  const groups = getTableStore()
+    .getTablesBySource()
+    .filter((g) => !source || g.source === source)
+    .map((g): [string, string[]] => [g.source, [...g.tableNames].sort()]);
+  if (groups.length === 0) return source ? `No bundled source named "${source}".` : "No bundled tables loaded.";
+  return capped("# bundled tables", groups);
 }
 
-function customNames(): string[] {
-  const rulebook = allRulebookNames();
-  const out: string[] = [];
-  for (const n of getTableStore().getTableNames()) {
-    if (!rulebook.has(n)) out.push(n);
-  }
-  return out.sort();
-}
-
-function renderRulebook(sourceFilter?: string): string {
-  const bySource = rulebookNamesBySource();
-  const sources = sourceFilter
-    ? [...bySource.keys()].filter((s) => s === sourceFilter)
-    : [...bySource.keys()];
-  if (sources.length === 0) {
-    return sourceFilter
-      ? `No rulebook source named "${sourceFilter}". Known sources: ${[...bySource.keys()].join(", ")}.`
-      : "No rulebook tables loaded.";
-  }
-  const lines: string[] = [];
+function capped(title: string, groups: [string, string[]][]): string {
+  const lines = [title];
   let total = 0;
-  let truncated = false;
-  for (const source of sources) {
-    const names = bySource.get(source) ?? [];
+  for (const [source, names] of groups) {
     lines.push(`## ${source}`);
     for (const n of names) {
       if (total >= MAX_NAMES) {
-        truncated = true;
-        break;
+        lines.push(`... (truncated at ${MAX_NAMES} names; call again with a 'source' to narrow down)`);
+        return lines.join("\n");
       }
       lines.push(n);
       total++;
     }
-    if (truncated) break;
-  }
-  if (truncated) {
-    lines.push(
-      `... (truncated at ${MAX_NAMES} names; call again with a specific 'source' to narrow down)`,
-    );
-  }
-  return lines.join("\n");
-}
-
-function renderCustom(): string {
-  const names = customNames();
-  if (names.length === 0) return "No custom tables loaded.";
-  const capped = names.slice(0, MAX_NAMES);
-  const lines = ["## custom", ...capped];
-  if (names.length > MAX_NAMES) {
-    lines.push(`... (truncated at ${MAX_NAMES} of ${names.length})`);
   }
   return lines.join("\n");
 }
@@ -79,41 +58,31 @@ export const listTablesTool: ToolModule = {
     function: {
       name: "list_tables",
       description:
-        "List available table names so you can call pick_from_rulebook_table or pick_from_custom_table without guessing. Use this first when the user asks about tables you don't recognize. Rulebook tables are grouped by source (scene, creature, character, wounds, gear, inspiration, quest, hex, dungeons, lore, spells, fantasy/*, modern/*, monster-hunter/*). Custom tables come from the user's custom-tables folder.",
+        "List the names you can use with pick_from_table, generate_sentence and run_resolution, so you don't have to guess. Tables, generators and resolutions come from the user's game folders, grouped by the note they are defined in. 'bundled' lists the older built-in table names, which pick_from_table also accepts.",
       parameters: {
         type: "object",
         properties: {
           kind: {
             type: "string",
-            enum: ["rulebook", "custom", "all"],
-            description:
-              "Which set to list. Defaults to 'all'.",
+            enum: ["tables", "generators", "resolutions", "bundled", "all"],
+            description: "Which names to list. Defaults to 'all' (tables, generators and resolutions).",
           },
           source: {
             type: "string",
-            description:
-              "Optional rulebook source filter, e.g. 'scene', 'fantasy/npc'. Ignored when kind is 'custom'.",
+            description: "Optional filter: only notes whose path contains this text, e.g. 'creature' or 'fantasy'.",
           },
         },
       },
     },
   },
-  async handler(args) {
-    const kind =
-      typeof args.kind === "string" &&
-      (args.kind === "rulebook" ||
-        args.kind === "custom" ||
-        args.kind === "all")
-        ? args.kind
+  async handler(args, ctx) {
+    const kind: Kind =
+      typeof args.kind === "string" && ["tables", "generators", "resolutions", "bundled", "all"].includes(args.kind)
+        ? (args.kind as Kind)
         : "all";
-    const source =
-      typeof args.source === "string" && args.source.trim()
-        ? args.source.trim()
-        : undefined;
-
-    if (kind === "rulebook") return renderRulebook(source);
-    if (kind === "custom") return renderCustom();
-    const parts = [renderRulebook(source), "", renderCustom()];
-    return parts.join("\n");
+    const source = typeof args.source === "string" && args.source.trim() ? args.source.trim() : undefined;
+    if (kind === "bundled") return renderBundled(source);
+    if (kind !== "all") return renderVault(ctx, kind, source);
+    return (["tables", "generators", "resolutions"] as const).map((k) => renderVault(ctx, k, source)).join("\n\n");
   },
 };

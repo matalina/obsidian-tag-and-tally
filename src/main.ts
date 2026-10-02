@@ -16,7 +16,7 @@ import { TAG_AND_TALLY } from './text-mapper/themes/tag-and-tally';
 import { textMapperSourceIsDungeon } from './text-mapper/dungeon-detect';
 import { textMapperSourceIsCity } from './text-mapper/city-detect';
 import { OPTION_REGEX, SVGElement as CustomSVGElement } from './text-mapper/constants';
-import { DEFAULT_SETTINGS, TextMapperSettings, TextMapperSettingTab } from './settings';
+import { DEFAULT_SETTINGS, LEGACY_PROMPT_FOLDERS, TextMapperSettings, TextMapperSettingTab } from './settings';
 import { TagTallyView, VIEW_TYPE_TAG_TALLY } from './views/TagTallyView';
 import { DocumentationView, VIEW_TYPE_DOCUMENTATION } from './views/DocumentationView';
 import { MarkdownNoteView, VIEW_TYPE_MARKDOWN_NOTE } from './views/MarkdownNoteView';
@@ -45,6 +45,10 @@ import { AI_REGEX, isAiCommand, kickOffAi, spliceMarker, type AiCommand } from '
 import { aiInlineExtension } from './ai/inlineLive';
 import { textReplacementExtension, runTextReplacement } from './replacements/extension';
 import type { EditorView } from '@codemirror/view';
+import { VaultContent, setVaultContent } from './content/vault-content';
+import { StarterSetModal, runStarterSetInstall } from './content/starter-set';
+import { ContentProblemsModal } from './content/problems-modal';
+import { vaultRollInline } from './content/inline';
 
 export default class TextMapperPlugin extends Plugin {
   // `declare`: Plugin now types `settings` itself, and redeclaring it without
@@ -57,10 +61,22 @@ export default class TextMapperPlugin extends Plugin {
   inflightAi: Map<string, AbortController> = new Map();
   refreshedCharacters: Set<string> = new Set();
   activeMappers: Set<TextMapper> = new Set();
+  /** Tables, generators and resolutions from the vault's game folders. */
+  content!: VaultContent;
 
   // eslint-disable-next-line @typescript-eslint/no-misused-promises -- Obsidian awaits an async onload(); the Promise<void> override is intentional and supported.
   async onload() {
     await this.loadSettings();
+
+    this.content = new VaultContent(this);
+    setVaultContent(this.content);
+    this.content.watch();
+    this.app.workspace.onLayoutReady(voidAsync(async () => {
+      await this.content.load();
+      if (!this.settings.starterSetOffered && this.content.isEmpty()) {
+        new StarterSetModal(this).open();
+      }
+    }));
 
     this.promptManager = new PromptManager(this, () => this.settings.systemPromptFolder);
     this.gmPromptManager = new PromptManager(this, () => this.settings.gmPersonalityFolder);
@@ -227,6 +243,18 @@ export default class TextMapperPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: 'install-starter-set',
+      name: 'Install or update the starter set',
+      callback: () => void runStarterSetInstall(this),
+    });
+
+    this.addCommand({
+      id: 'show-content-problems',
+      name: 'Check game content for problems',
+      callback: () => new ContentProblemsModal(this).open(),
+    });
+
+    this.addCommand({
       id: 'apply-text-replacement',
       name: 'Apply text replacement at cursor',
       editorCallback: (editor) => {
@@ -289,6 +317,14 @@ export default class TextMapperPlugin extends Plugin {
     const raw = ((await this.loadData()) ?? {}) as Record<string, unknown>;
     const { ai, ...main } = raw;
     this.settings = Object.assign({}, DEFAULT_SETTINGS, main);
+    this.settings.starterSetHashes = { ...(this.settings.starterSetHashes ?? {}) };
+    // Prompt folders used to default to _system/...; keep them if the vault never
+    // saved a choice but still has prompts there.
+    for (const [key, legacy] of Object.entries(LEGACY_PROMPT_FOLDERS)) {
+      if (main[key] === undefined && legacy && (await this.app.vault.adapter.exists(legacy))) {
+        (this.settings as unknown as Record<string, unknown>)[key] = legacy;
+      }
+    }
     // Deep-copy arrays so users mutating them don't corrupt DEFAULT_SETTINGS
     this.settings.textReplacements = Array.isArray(this.settings.textReplacements)
       ? this.settings.textReplacements.map((r) => ({ ...r }))
@@ -515,8 +551,11 @@ export default class TextMapperPlugin extends Plugin {
           const match = mdText.match(CUSTOM_RANDOM_REGEX);
           if (match) {
             const tableName = match[1].trim();
-            const tableResult = store.random(tableName);
-            const formatted = `${tableResult.result} ← _(${tableResult.roll.output})_`;
+            const roll = vaultRollInline(tableName, file.path) ?? (() => {
+              const tableResult = store.random(tableName);
+              return { result: tableResult.result, output: tableResult.roll.output };
+            })();
+            const formatted = `${roll.result} ← _(${roll.output})_`;
             const el = activeDocument.createElement('span');
             el.textContent = formatted;
             node.replaceWith(el);
@@ -1139,6 +1178,7 @@ Lasting Scars \`boxes:0/1\`
   }
 
   onunload() {
+    setVaultContent(null);
     // Abort any in-flight inline AI commands so they don't outlive the plugin.
     for (const controller of this.inflightAi.values()) {
       try {

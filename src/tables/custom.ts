@@ -1,5 +1,6 @@
 import { App, TFile } from "obsidian";
 import { getTableStore } from "./store";
+import { vaultRoll } from "../content/inline";
 
 export const CUSTOM_REGEX = /`custom\s+(\{[^}]+\}(?:\s+\{[^}]+\})*)`/;
 export const CUSTOM_REGEX_G = /`custom\s+(\{[^}]+\}(?:\s+\{[^}]+\})*)`/g;
@@ -68,7 +69,10 @@ export class CustomWidget {
         // Roll on each table independently (like sentence does)
         for (const tableName of this.tableNames) {
             try {
-                const tableResult = store.random(tableName);
+                const fromVault = vaultRoll(tableName, this.file.path);
+                const tableResult = fromVault
+                    ? { result: fromVault.result, roll: { output: fromVault.output } }
+                    : store.random(tableName);
                 results.push(tableResult.result);
                 outputs.push(tableResult.roll.output);
             } catch (error) {

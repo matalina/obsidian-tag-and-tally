@@ -4,6 +4,7 @@ import {
   RESOLUTION_TYPES,
   BINARY_TYPES,
 } from "@tag-and-tally/shared-ui";
+import { keywordsFrom, resolutionEffectFrom, resolutionTypesFrom } from "@tag-and-tally/shared-ui/logic";
 import type { ToolModule } from "./types";
 
 const LIKELIHOOD_TYPES = new Set(["oracle", "secrets", "insights"]);
@@ -39,9 +40,8 @@ export const runResolutionTool: ToolModule = {
         properties: {
           resolutionType: {
             type: "string",
-            enum: [...RESOLUTION_TYPES],
             description:
-              "Type of resolution. 'oracle', 'secrets', and 'insights' use likelihood bands (ignore level). 'yes no' rolls 1d6 (even=Yes, odd=No) and ignores both level and likelihood. All other types use a numeric level 0-10.",
+              `Type of resolution: ${RESOLUTION_TYPES.join(", ")}, or any resolution in the user's resolutions folder (list_tables with kind 'resolutions'). 'oracle', 'secrets', and 'insights' use likelihood bands (ignore level). 'yes no' rolls 1d6 (even=Yes, odd=No) and ignores both level and likelihood. All other types use a numeric level 0-10.`,
           },
           level: {
             type: "integer",
@@ -66,13 +66,15 @@ export const runResolutionTool: ToolModule = {
       },
     },
   },
-  async handler(args) {
+  async handler(args, ctx) {
     const rawType =
       typeof args.resolutionType === "string" ? args.resolutionType : "";
     if (!rawType) return "Error: missing resolutionType.";
+    const { content } = ctx.plugin;
+    const known = [...new Set([...RESOLUTION_TYPES, ...resolutionTypesFrom(content).map((t) => t.id)])];
     const normalized = normalizeType(rawType);
-    if (!RESOLUTION_TYPES.includes(normalized)) {
-      return `Error: unknown resolutionType "${rawType}". Supported: ${RESOLUTION_TYPES.join(", ")}.`;
+    if (!known.includes(normalized)) {
+      return `Error: unknown resolutionType "${rawType}". Supported: ${known.join(", ")}.`;
     }
     const isBinary = BINARY_TYPES.has(normalized);
     const isLikelihood = LIKELIHOOD_TYPES.has(normalized);
@@ -89,6 +91,9 @@ export const runResolutionTool: ToolModule = {
       level,
       likelihoodMod,
       questionOrAction,
+      // Effect text and keywords from the vault's resolutions; bundled tables answer otherwise.
+      lookupEffect: (type, roll, dc) => resolutionEffectFrom(content, type, roll, dc, content.defaultSetting()),
+      keywords: () => keywordsFrom(content),
     });
     return formatResolveOutput(result).trimEnd();
   },

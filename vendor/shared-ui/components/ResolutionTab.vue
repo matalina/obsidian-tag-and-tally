@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, inject, onUnmounted } from "vue";
 import {
   DIFFICULTY_LEVELS,
   LIKELIHOOD_OPTIONS,
@@ -7,6 +7,29 @@ import {
 } from "@shared-ui/resolution/types";
 import { runResolution, formatResolveOutput, type ResolutionResult } from "@shared-ui/resolution/runResolution";
 import ResultBox from "./ResultBox.vue";
+import {
+  CONTENT_SOURCE_KEY,
+  keywordsFrom,
+  resolutionEffectFrom,
+  resolutionTypesFrom,
+  type ContentSource,
+} from "@shared-ui/content";
+
+/** Resolutions from the host (the plugin's vault); the bundled tables answer otherwise. */
+const source = inject<ContentSource | null>(CONTENT_SOURCE_KEY, null);
+const contentVersion = ref(0);
+if (source) onUnmounted(source.onChange(() => contentVersion.value++));
+
+const vaultTypes = computed(() => {
+  void contentVersion.value;
+  return source ? resolutionTypesFrom(source) : [];
+});
+
+/** Built-in types first, then any the vault adds. */
+const typeOptions = computed(() => [
+  ...RESOLUTION_TYPES,
+  ...vaultTypes.value.map((t) => t.id).filter((id) => !RESOLUTION_TYPES.includes(id)),
+]);
 
 const resolutionType = ref("oracle");
 const level = ref(5);
@@ -30,6 +53,8 @@ const buttonText = computed(() =>
 );
 
 function displayLabel(t: string) {
+  const fromVault = vaultTypes.value.find((v) => v.id === t);
+  if (fromVault) return fromVault.label;
   return t === "yes no" ? "Yes/No" : t.charAt(0).toUpperCase() + t.slice(1);
 }
 
@@ -51,6 +76,10 @@ function doResolve() {
     level: levelForResolution,
     likelihoodMod: isYesNo.value ? 0 : likelihoodMod.value,
     questionOrAction: intent,
+    lookupEffect: source
+      ? (type, roll, dc) => resolutionEffectFrom(source, type, roll, dc, source.defaultSetting())
+      : undefined,
+    keywords: source ? () => keywordsFrom(source) : undefined,
   });
   questionOrAction.value = "";
 }
@@ -61,7 +90,7 @@ function doResolve() {
     <div class="tag-tally-select-container">
       <label for="resolution-select">Resolution Type</label>
       <select id="resolution-select" v-model="resolutionType" class="tag-tally-select">
-        <option v-for="type in RESOLUTION_TYPES" :key="type" :value="type">
+        <option v-for="type in typeOptions" :key="type" :value="type">
           {{ displayLabel(type) }}
         </option>
       </select>

@@ -2,6 +2,7 @@ import { SyntaxNode } from "@lezer/common";
 import { EditorView, WidgetType } from "@codemirror/view";
 import { PICK_REGEX } from "../pick";
 import { getTableStore } from "../store";
+import { vaultRollInline } from "../../content/inline";
 
 // Track which nodes have been replaced to prevent multiple replacements
 const replacedPickNodes = new Set<string>();
@@ -29,6 +30,8 @@ export class PickWidget extends WidgetType {
     }
 
     private rollTable(): string {
+        const fromVault = vaultRollInline(this.tableName);
+        if (fromVault) return fromVault.result;
         const store = getTableStore();
         const result = store.random(this.tableName);
         return result.result;

@@ -5513,32 +5513,32 @@
       {
         "min": 1,
         "max": 1,
-        "value": "slashing manuever"
+        "value": "slashing maneuver"
       },
       {
         "min": 2,
         "max": 2,
-        "value": "smashing manuever"
+        "value": "smashing maneuver"
       },
       {
         "min": 3,
         "max": 3,
-        "value": "piercing manuever"
+        "value": "piercing maneuver"
       },
       {
         "min": 4,
         "max": 4,
-        "value": "stabbing manuever"
+        "value": "stabbing maneuver"
       },
       {
         "min": 5,
         "max": 5,
-        "value": "crushing manuever"
+        "value": "crushing maneuver"
       },
       {
         "min": 6,
         "max": 6,
-        "value": "cleaving manuever"
+        "value": "cleaving maneuver"
       }
     ]
   },
@@ -5559,7 +5559,7 @@
       {
         "min": 3,
         "max": 3,
-        "value": "cone ofice"
+        "value": "cone of ice"
       },
       {
         "min": 4,
@@ -5682,7 +5682,7 @@
       {
         "min": 6,
         "max": 6,
-        "value": "corana burst"
+        "value": "corona burst"
       }
     ]
   },
@@ -5749,7 +5749,7 @@
       {
         "min": 5,
         "max": 5,
-        "value": "butteryfly effect"
+        "value": "butterfly effect"
       },
       {
         "min": 6,

@@ -9,8 +9,9 @@ import {
   EditorView,
   ViewPlugin,
 } from '@codemirror/view';
-import { editorLivePreviewField } from 'obsidian';
-import { SENTENCE_REGEX } from '../sentence';
+import { editorInfoField, editorLivePreviewField } from 'obsidian';
+import { SENTENCE_REGEX, parseSentenceCall } from '../sentence';
+import { vaultGenerateInline } from '../../content/inline';
 import { SENTENCE_TEMPLATES, escapeMarkdownOpeningBrackets, generateSentenceWithTags } from '../utils';
 import { generateSentenceByType } from '../generator';
 import { generateSpellSentence } from '../spell';
@@ -80,6 +81,8 @@ class SentencePlugin implements PluginValue {
   buildDecorations(view: EditorView) {
     const builder = new RangeSetBuilder<Decoration>();
     const selection = view.state.selection;
+    // The note being edited, so its `setting:` frontmatter applies.
+    const sourcePath = view.state.field(editorInfoField, false)?.file?.path;
 
     for (const { from, to } of view.visibleRanges) {
       syntaxTree(view.state).iterate({
@@ -108,14 +111,15 @@ class SentencePlugin implements PluginValue {
               return;
             }
 
-            // Extract the sentence type and optional theme from the match
+            // Everything after `sentence:` / `generate:`
             const match = text.match(SENTENCE_REGEX);
             if (match) {
-              const sentenceType = match[1].trim();
-              const theme = match[2]?.trim();
+              const inner = match[2].trim();
 
               try {
-                const result = generateSentence(sentenceType, theme);
+                // Vault generators first; the bundled sentence code answers what the vault lacks.
+                const call = parseSentenceCall(inner);
+                const result = vaultGenerateInline(inner, sourcePath) ?? generateSentence(call.type, call.theme);
 
                 // Mark as replaced immediately
                 replacedSentenceBlocks.add(nodeKey);

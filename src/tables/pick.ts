@@ -1,5 +1,6 @@
 import { App, TFile } from "obsidian";
 import { getTableStore } from "./store";
+import { vaultRollInline } from "../content/inline";
 
 export const PICK_REGEX = /`pick\s*:\s*(.+?)`/;
 export const PICK_REGEX_G = /`pick\s*:\s*(.+?)`/g;
@@ -43,6 +44,9 @@ export class PickWidget {
     }
 
     private rollTable(): { result: string; output: string } {
+        // Vault tables first; the bundled tables answer names the vault lacks.
+        const fromVault = vaultRollInline(this.tableName, this.file?.path);
+        if (fromVault) return fromVault;
         const store = getTableStore();
         const tableResult = store.random(this.tableName);
         return {

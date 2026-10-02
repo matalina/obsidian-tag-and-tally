@@ -15,6 +15,11 @@ export interface TextReplacement {
 
 export interface TextMapperSettings {
     saveLocation: string;
+    tablesFolder: string;
+    generatorsFolder: string;
+    resolutionsFolder: string;
+    /** Setting used when a note has no `setting:` frontmatter. */
+    defaultSetting: string;
     customTablesFolder: string;
     systemPromptFolder: string;
     gmPersonalityFolder: string;
@@ -22,17 +27,37 @@ export interface TextMapperSettings {
     factionOverlaysVisible: boolean;
     textReplacementsEnabled: boolean;
     textReplacements: TextReplacement[];
+    /** Vault path -> hash of the starter-set file as last installed, to spot user edits. */
+    starterSetHashes: Record<string, string>;
+    /** Whether the one-time "install the starter set?" prompt has been answered. */
+    starterSetOffered: boolean;
 }
 
 export const DEFAULT_SETTINGS: TextMapperSettings = {
     saveLocation: "_saved-maps",
+    tablesFolder: "game/tables",
+    generatorsFolder: "game/generators",
+    resolutionsFolder: "game/resolutions",
+    defaultSetting: "fantasy",
     customTablesFolder: "_tables",
-    systemPromptFolder: "_system/prompts",
-    gmPersonalityFolder: "_system/gm",
-    globalPromptFolder: "_system/global",
+    systemPromptFolder: "game/ai/prompts",
+    gmPersonalityFolder: "game/ai/gm",
+    globalPromptFolder: "game/ai/global",
     factionOverlaysVisible: true,
     textReplacementsEnabled: true,
     textReplacements: [],
+    starterSetHashes: {},
+    starterSetOffered: false,
+};
+
+/**
+ * Prompt folders defaulted to _system/... before they moved under game/ai/.
+ * A vault that never saved its settings but has prompts there keeps them.
+ */
+export const LEGACY_PROMPT_FOLDERS: Partial<Record<keyof TextMapperSettings, string>> = {
+    systemPromptFolder: "_system/prompts",
+    gmPersonalityFolder: "_system/gm",
+    globalPromptFolder: "_system/global",
 };
 
 /**
@@ -55,31 +80,62 @@ const FOLDER_SETTINGS: {
         placeholder: "_saved-maps",
     },
     {
+        key: "tablesFolder",
+        name: "Tables folder",
+        desc: "Tables for `pick:` and `random:`, and for {references} in generators (default: game/tables). Each '## heading' in a note is a table: a dice table, a bulleted list, or a table with several columns.",
+        placeholder: "game/tables",
+        reload: (plugin) => plugin.content?.load(),
+    },
+    {
+        key: "generatorsFolder",
+        name: "Generators folder",
+        desc: "Generators for `generate:` and the Sentences tab (default: game/generators). Each '## heading' is a generator: text with {references} to tables.",
+        placeholder: "game/generators",
+        reload: (plugin) => plugin.content?.load(),
+    },
+    {
+        key: "resolutionsFolder",
+        name: "Resolutions folder",
+        desc: "Resolution tables for `resolve:` and the Resolution tab (default: game/resolutions). Roll ranges can use the DC, e.g. 'dc-5–dc-1' or 'dc+5+'.",
+        placeholder: "game/resolutions",
+        reload: (plugin) => plugin.content?.load(),
+    },
+    {
+        key: "defaultSetting",
+        name: "Default setting",
+        desc: "Setting used when a note has no 'setting:' in its frontmatter (default: fantasy). Content marked with this setting is preferred over base content.",
+        placeholder: "fantasy",
+        reload: (plugin) => plugin.content?.load(),
+    },
+    {
         key: "customTablesFolder",
-        name: "Custom tables folder",
-        desc: "Folder path where custom table markdown files are stored (default: _tables). Tables should be defined with '## table name' followed by a markdown table.",
+        name: "Custom tables folder (legacy)",
+        desc: "Older custom tables folder (default: _tables). Its tables still load alongside the tables folder; move them there when convenient.",
         placeholder: "_tables",
-        reload: (plugin) => plugin.reloadCustomTables?.(),
+        reload: async (plugin) => {
+            await plugin.reloadCustomTables?.();
+            await plugin.content?.load();
+        },
     },
     {
         key: "systemPromptFolder",
         name: "System prompt folder",
-        desc: "Folder path where slash-command system prompts are stored (default: _system/prompts). Each markdown file is invokable as /<filename> at the start of a chat message; optional frontmatter 'name' and 'triggers' give it a display label and aliases.",
-        placeholder: "_system/prompts",
+        desc: "Folder path where slash-command system prompts are stored (default: game/ai/prompts). Each markdown file is invokable as /<filename> at the start of a chat message; optional frontmatter 'name' and 'triggers' give it a display label and aliases.",
+        placeholder: "game/ai/prompts",
         reload: (plugin) => plugin.reloadSystemPrompts?.(),
     },
     {
         key: "globalPromptFolder",
         name: "Global prompt folder",
-        desc: "Folder path where always-on system prompts are stored (default: _system/global). Every markdown file in this folder is appended to the system prompt on every chat turn, after the selected GM personality. Use this for behavior rules, formatting preferences, or vault-wide instructions that should always apply.",
-        placeholder: "_system/global",
+        desc: "Folder path where always-on system prompts are stored (default: game/ai/global). Every markdown file in this folder is appended to the system prompt on every chat turn, after the selected GM personality. Use this for behavior rules, formatting preferences, or vault-wide instructions that should always apply.",
+        placeholder: "game/ai/global",
         reload: (plugin) => plugin.reloadGlobalPrompts?.(),
     },
     {
         key: "gmPersonalityFolder",
         name: "GM personality folder",
-        desc: "Folder path where GM personality prompts are stored (default: _system/gm). Each markdown file becomes a selectable option in the AI chat's GM dropdown. Session defaults to 'System Default' (no personality) on new or cleared chats.",
-        placeholder: "_system/gm",
+        desc: "Folder path where GM personality prompts are stored (default: game/ai/gm). Each markdown file becomes a selectable option in the AI chat's GM dropdown. Session defaults to 'System Default' (no personality) on new or cleared chats.",
+        placeholder: "game/ai/gm",
         reload: (plugin) => plugin.reloadGmPersonalities?.(),
     },
 ];

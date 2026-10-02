@@ -534,11 +534,22 @@
     "name": "character-build-height",
     "formula": "3d6",
     "table": [
-      { "min": 3, "max": 5, "value": "Extreme" },
-      { "min": 6, "max": 9, "value": "Lean/Stocky" },
-      { "min": 10, "max": 11, "value": "Generic" },
-      { "min": 12, "max": 15, "value": "Athletic/Tall" },
-      { "min": 16, "max": 18, "value": "Towering/Powerful" }
+      { "min": 3, "max": 3, "value": "Extreme", "height": "4'10\"" },
+      { "min": 4, "max": 4, "value": "Extreme", "height": "4'11\"" },
+      { "min": 5, "max": 5, "value": "Extreme", "height": "5'0\"" },
+      { "min": 6, "max": 6, "value": "Lean/Stocky", "height": "5'2\"" },
+      { "min": 7, "max": 7, "value": "Lean/Stocky", "height": "5'3\"" },
+      { "min": 8, "max": 8, "value": "Lean/Stocky", "height": "5'4\"" },
+      { "min": 9, "max": 9, "value": "Lean/Stocky", "height": "5'5\"" },
+      { "min": 10, "max": 10, "value": "Generic", "height": "5'7\"" },
+      { "min": 11, "max": 11, "value": "Generic", "height": "5'8\"" },
+      { "min": 12, "max": 12, "value": "Athletic/Tall", "height": "5'9\"" },
+      { "min": 13, "max": 13, "value": "Athletic/Tall", "height": "5'10\"" },
+      { "min": 14, "max": 14, "value": "Athletic/Tall", "height": "6'0\"" },
+      { "min": 15, "max": 15, "value": "Athletic/Tall", "height": "6'1\"" },
+      { "min": 16, "max": 16, "value": "Towering/Powerful", "height": "6'2\"" },
+      { "min": 17, "max": 17, "value": "Towering/Powerful", "height": "6'3\"" },
+      { "min": 18, "max": 18, "value": "Towering/Powerful", "height": "6'5\"" }
     ]
   },
   {
@@ -792,6 +803,21 @@
       { "min": 4, "max": 4, "value": "Husky/Whispered" },
       { "min": 5, "max": 5, "value": "Nasal/Sharp" },
       { "min": 6, "max": 6, "value": "Slow/Drawling" }
+    ]
+  },
+  {
+    "name": "character-distinguishing-feature",
+    "formula": "3d6",
+    "table": [
+      { "min": 3, "max": 3, "value": "Extreme Deformity/Scarring — {character-deformity}" },
+      { "min": 4, "max": 5, "value": "Heavy Body Art — {character-body-art}" },
+      { "min": 6, "max": 7, "value": "Notable Skin Condition — {character-skin-condition}" },
+      { "min": 8, "max": 9, "value": "Minor Flaw — {character-minor-flaw}" },
+      { "min": 10, "max": 11, "value": "Nothing of Note" },
+      { "min": 12, "max": 13, "value": "Distinctive Grooming — {character-distinguished-grooming}" },
+      { "min": 14, "max": 15, "value": "Clean/Striking Feature — {character-clean-striking-feature}" },
+      { "min": 16, "max": 17, "value": "Wealth/Status — {character-status-feature}" },
+      { "min": 18, "max": 18, "value": "Legendary Presence — {character-legendary-presence}" }
     ]
   }
 ]

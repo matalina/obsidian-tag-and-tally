@@ -1,6 +1,7 @@
 import { SyntaxNode } from "@lezer/common";
 import { EditorView, WidgetType } from "@codemirror/view";
 import { getTableStore } from "./store";
+import { vaultRollInline } from "../content/inline";
 
 // Store initial roll results keyed by table name and text context to persist across widget recreations
 // Cache format: { result: string, output: string }
@@ -38,6 +39,9 @@ export class CustomRandomWidget extends WidgetType {
     }
 
     private rollTable(): { result: string; output: string } {
+        // Vault tables first; the bundled tables answer names the vault lacks.
+        const fromVault = vaultRollInline(this.tableName, undefined);
+        if (fromVault) return fromVault;
         const store = getTableStore();
         const tableResult = store.random(this.tableName);
         return {

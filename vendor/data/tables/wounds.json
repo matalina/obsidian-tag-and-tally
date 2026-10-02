@@ -898,5 +898,15 @@
       { "min": 5, "max": 5, "value": "hinders all spellcasting" },
       { "min": 6, "max": 6, "value": "hinders all senses" }
     ]
+  },
+  {
+    "name": "wound-injury-type",
+    "formula": "1d4",
+    "table": [
+      { "min": 1, "max": 1, "value": "Strain" },
+      { "min": 2, "max": 2, "value": "Lingering Trauma" },
+      { "min": 3, "max": 3, "value": "Debilitating Injury" },
+      { "min": 4, "max": 4, "value": "Lasting Scar" }
+    ]
   }
 ]

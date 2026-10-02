@@ -1,17 +1,21 @@
 import { App, TFile } from 'obsidian';
 import { runResolution, formatResolveOutput, parseResolveInline } from '@tag-and-tally/shared-ui';
+import { vaultKeywords, vaultResolutionEffect, vaultResolutionTypes } from '../content/inline';
 
 export const RESOLVE_REGEX = /`resolve\s*:\s*(.+?)`/;
 export const RESOLVE_REGEX_G = /`resolve\s*:\s*(.+?)`/g;
 
-export function executeResolveInner(inner: string): string {
-  const parsed = parseResolveInline(inner.trim());
+export function executeResolveInner(inner: string, sourcePath?: string): string {
+  const parsed = parseResolveInline(inner.trim(), vaultResolutionTypes());
   if ('error' in parsed) return `[Error: ${parsed.error}]`;
   const r = runResolution({
     resolutionType: parsed.resolutionType,
     level: parsed.level,
     likelihoodMod: parsed.likelihoodMod,
     questionOrAction: '',
+    // Effect text and keywords from the vault; bundled tables answer otherwise.
+    lookupEffect: (type, roll, dc) => vaultResolutionEffect(type, roll, dc, sourcePath),
+    keywords: () => vaultKeywords(),
   });
   return formatResolveOutput(r).trimEnd();
 }
@@ -46,7 +50,7 @@ export class ResolveWidget {
   private computeResult(): string {
     const match = this.originalText.match(RESOLVE_REGEX);
     const inner = match?.[1]?.trim() ?? '';
-    return executeResolveInner(inner);
+    return executeResolveInner(inner, this.file.path);
   }
 
   async replaceInFile(): Promise<string> {

@@ -1,14 +1,29 @@
 <script setup lang="ts">
-import { ref, computed, watch, inject } from "vue";
+import { ref, computed, watch, inject, onUnmounted } from "vue";
 import { useSidebarStore } from "@shared-ui/stores/sidebar";
 import { generateSentenceByType } from "@shared-ui/sentences/generator";
 import { generateNPCAppearance } from "@shared-ui/sentences/npc-appearance";
 import type { ITableStore } from "@shared-ui/table-store";
+import {
+  CONTENT_SOURCE_KEY,
+  coversSetting,
+  generatorOptions,
+  slugify,
+  type ContentSource,
+} from "@shared-ui/content";
 import ResultBox from "./ResultBox.vue";
 import TagTallyIcon from "./TagTallyIcon.vue";
 
 const store = useSidebarStore();
 const tableStore = inject<ITableStore | null>("tableStore", null);
+/**
+ * Generators from the host (the plugin's vault folders). When present and it
+ * covers the chosen setting, the tab lists and runs those; otherwise it uses
+ * the bundled sentence code below, as the web app always does.
+ */
+const source = inject<ContentSource | null>(CONTENT_SOURCE_KEY, null);
+const contentVersion = ref(0);
+if (source) onUnmounted(source.onChange(() => contentVersion.value++));
 
 const SENTENCE_TYPES = [
   "Scene", "Creature", "Quest", "NPC/Character", "Species", "Type", "Wounds",
@@ -25,13 +40,23 @@ const THEMES = [
   { value: "monster-hunter", label: "Monster Hunter" },
 ];
 
+/** Old sentence names that differ from generator names; also maps generator names back. */
+const ALIASES: Record<string, string> = { "npc-character": "npc", character: "npc", wound: "wounds" };
+const typeKey = (t: string) => ALIASES[slugify(t)] ?? slugify(t);
+
+/** Shown under a generator's result in this tab, as the NPC tab always showed appearance. */
+const APPENDIX: Record<string, string> = { npc: "appearance" };
+
 const theme = ref(store.sentencesTheme);
 const selectedSentenceType = ref(store.selectedSentenceType);
 const useFantasySpecies = ref(store.useFantasySpecies);
+
 const creatureType = ref("");
 const injuryType = ref("");
 const damageType = ref("");
 const itemType = ref("");
+/** Vault mode: chosen value per generator option; "" rolls it. */
+const optionValues = ref<Record<string, string>>({});
 
 const generatedText = ref("");
 const appearanceText = ref("");
@@ -39,6 +64,41 @@ const appearanceText = ref("");
 watch(theme, (v) => { store.sentencesTheme = v; });
 watch(selectedSentenceType, (v) => { store.selectedSentenceType = v; });
 watch(useFantasySpecies, (v) => { store.useFantasySpecies = v; });
+
+const vaultGenerators = computed(() => {
+  void contentVersion.value;
+  return source ? source.registry.list("generator", theme.value) : [];
+});
+const useVault = computed(() => {
+  void contentVersion.value;
+  return !!source && vaultGenerators.value.length > 0 && coversSetting(source, theme.value);
+});
+
+const themeOptions = computed(() => {
+  void contentVersion.value;
+  const extra = (source?.registry.settings() ?? [])
+    .filter((s) => !THEMES.some((t) => t.value === s))
+    .map((s) => ({ value: s, label: s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) }));
+  return [...THEMES, ...extra];
+});
+
+const typeOptions = computed(() =>
+  useVault.value
+    ? vaultGenerators.value.map((g) => ({ value: g.name, label: g.label }))
+    : SENTENCE_TYPES.map((t) => ({ value: t, label: t })),
+);
+
+/** The saved type in whichever list is showing ("NPC/Character" and "npc" are the same). */
+const currentType = computed(() => {
+  const key = typeKey(selectedSentenceType.value);
+  return typeOptions.value.find((o) => typeKey(o.value) === key)?.value ?? typeOptions.value[0]?.value ?? "";
+});
+
+const vaultOptions = computed(() => {
+  void contentVersion.value;
+  return useVault.value && source ? generatorOptions(source, currentType.value, theme.value) : [];
+});
+watch(currentType, () => { optionValues.value = {}; });
 
 function getTableValues(tableName: string): string[] {
   if (!tableStore) return [];
@@ -49,16 +109,29 @@ const creatureTypeOptions = computed(() => getTableValues("creature-type"));
 const itemTypeOptions = computed(() => getTableValues("item-type"));
 const damageTypeOptions = computed(() => getTableValues("wound-damage"));
 
-const showCreatureType = computed(() => selectedSentenceType.value === "Creature");
-const showItemType = computed(() => selectedSentenceType.value === "Item");
-const showWoundsOptions = computed(() => selectedSentenceType.value === "Wounds");
+const showCreatureType = computed(() => !useVault.value && currentType.value === "Creature");
+const showItemType = computed(() => !useVault.value && currentType.value === "Item");
+const showWoundsOptions = computed(() => !useVault.value && currentType.value === "Wounds");
 const showUseFantasySpecies = computed(() =>
-  selectedSentenceType.value === "NPC/Character" &&
+  !useVault.value &&
+  currentType.value === "NPC/Character" &&
   (theme.value === "modern" || theme.value === "monster-hunter")
 );
 
-function generate(): string {
-  return generateSentenceByType(selectedSentenceType.value, {
+function generateFromVault(): void {
+  if (!source) return;
+  const params = Object.fromEntries(Object.entries(optionValues.value).filter(([, v]) => v));
+  const name = currentType.value;
+  generatedText.value = source.engine.generate(name, { setting: theme.value, params }).text;
+  const appendix = APPENDIX[name];
+  appearanceText.value =
+    appendix && source.registry.getGenerator(appendix, theme.value)
+      ? source.engine.generate(appendix, { setting: theme.value }).text
+      : "";
+}
+
+function generateBundled(): void {
+  generatedText.value = generateSentenceByType(currentType.value, {
     theme: theme.value,
     useFantasySpecies: useFantasySpecies.value,
     creatureType: creatureType.value || undefined,
@@ -66,11 +139,7 @@ function generate(): string {
     injuryType: injuryType.value || undefined,
     damageType: damageType.value || undefined,
   });
-}
-
-function updateGenerated() {
-  generatedText.value = generate();
-  if (selectedSentenceType.value === "NPC/Character" && tableStore?.hasTable("character-build-height")) {
+  if (currentType.value === "NPC/Character" && tableStore?.hasTable("character-build-height")) {
     try {
       appearanceText.value = generateNPCAppearance(tableStore);
     } catch {
@@ -81,51 +150,78 @@ function updateGenerated() {
   }
 }
 
+function updateGenerated() {
+  if (useVault.value) generateFromVault();
+  else generateBundled();
+}
+
+/** Vault text is user-editable, so escape it before adding the bold and line breaks. */
+function toHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\*\*([^*]*)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+}
+
 const generatedHtml = computed(() => {
-  const sentenceHtml = generatedText.value.replace(/\*\*([^*]*)\*\*/g, "<strong>$1</strong>");
-  if (selectedSentenceType.value === "NPC/Character" && appearanceText.value) {
-    const appearanceHtml = appearanceText.value.replace(/\n/g, "<br>");
-    return sentenceHtml + "<br><br>" + appearanceHtml;
-  }
-  return sentenceHtml;
+  const sentenceHtml = toHtml(generatedText.value);
+  return appearanceText.value ? `${sentenceHtml}<br><br>${toHtml(appearanceText.value)}` : sentenceHtml;
 });
 
-watch([theme, selectedSentenceType, useFantasySpecies, creatureType, injuryType, damageType, itemType], updateGenerated, { immediate: true });
+watch(
+  [theme, currentType, useFantasySpecies, creatureType, injuryType, damageType, itemType, optionValues, contentVersion],
+  updateGenerated,
+  { immediate: true, deep: true },
+);
 
 function reroll() {
   updateGenerated();
 }
 
-const sentencesCopyText = computed(() => {
-  if (selectedSentenceType.value === "NPC/Character" && appearanceText.value) {
-    return generatedText.value + "\n\n" + appearanceText.value;
-  }
-  return generatedText.value;
-});
+const sentencesCopyText = computed(() =>
+  appearanceText.value ? `${generatedText.value}\n\n${appearanceText.value}` : generatedText.value,
+);
 </script>
 
 <template>
   <div class="tag-tally-sentences-vue-wrapper">
     <div class="tag-tally-theme-container tag-tally-select-container">
-      <label for="sentences-theme-select">Theme</label>
+      <label for="sentences-theme-select">Setting</label>
       <select id="sentences-theme-select" v-model="theme" class="tag-tally-select">
-        <option v-for="opt in THEMES" :key="opt.value" :value="opt.value">
+        <option v-for="opt in themeOptions" :key="opt.value" :value="opt.value">
           {{ opt.label }}
         </option>
       </select>
     </div>
 
     <div class="tag-tally-sentence-type-container tag-tally-select-container">
-      <label for="sentence-type-select">Sentence Type</label>
+      <label for="sentence-type-select">{{ useVault ? "Generator" : "Sentence Type" }}</label>
       <div class="tag-tally-sentence-type-row">
-        <select id="sentence-type-select" v-model="selectedSentenceType" class="tag-tally-select">
-          <option v-for="t in SENTENCE_TYPES" :key="t" :value="t">
-            {{ t }}
+        <select
+          id="sentence-type-select"
+          :value="currentType"
+          class="tag-tally-select"
+          @change="selectedSentenceType = ($event.target as HTMLSelectElement).value"
+        >
+          <option v-for="t in typeOptions" :key="t.value" :value="t.value">
+            {{ t.label }}
           </option>
         </select>
         <button type="button" class="clickable-icon" aria-label="Re-roll sentence" @click="reroll">
           <TagTallyIcon name="dices" />
         </button>
+      </div>
+    </div>
+
+    <div v-if="vaultOptions.length" class="tag-tally-wounds-options">
+      <div v-for="opt in vaultOptions" :key="opt.name" class="tag-tally-select-container">
+        <label :for="`generator-option-${opt.name}`">{{ opt.label }}</label>
+        <select :id="`generator-option-${opt.name}`" v-model="optionValues[opt.name]" class="tag-tally-select">
+          <option :value="undefined">All</option>
+          <option v-for="v in opt.values" :key="v" :value="v">{{ v }}</option>
+        </select>
       </div>
     </div>
 

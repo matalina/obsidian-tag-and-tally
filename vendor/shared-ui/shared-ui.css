@@ -617,27 +617,27 @@
   min-width: 0;
 }
 
-.resolution-tab[data-v-cc7adb88] {
+.resolution-tab[data-v-5b308339] {
   display: flex;
   flex-direction: column;
   padding: var(--size-2, 0.5rem) 0;
   overflow: visible;
 }
-.tag-tally-select-container[data-v-cc7adb88],
-.tag-tally-textarea-container[data-v-cc7adb88],
-.tag-tally-button-container[data-v-cc7adb88] {
+.tag-tally-select-container[data-v-5b308339],
+.tag-tally-textarea-container[data-v-5b308339],
+.tag-tally-button-container[data-v-5b308339] {
   overflow: visible;
 }
-.tag-tally-select-container label[data-v-cc7adb88],
-.tag-tally-textarea-container label[data-v-cc7adb88] {
+.tag-tally-select-container label[data-v-5b308339],
+.tag-tally-textarea-container label[data-v-5b308339] {
   display: block;
   margin-bottom: 0.15rem;
   margin-top: 0;
   font-size: var(--font-size-0, 0.75rem);
   color: var(--gray-7, var(--text-muted));
 }
-.tag-tally-select[data-v-cc7adb88],
-.tag-tally-textarea[data-v-cc7adb88] {
+.tag-tally-select[data-v-5b308339],
+.tag-tally-textarea[data-v-5b308339] {
   width: 100%;
   box-sizing: border-box;
   padding: 0.35rem var(--size-3, 1rem);
@@ -647,19 +647,19 @@
   overflow: visible;
   text-overflow: clip;
 }
-.tag-tally-select[data-v-cc7adb88] {
+.tag-tally-select[data-v-5b308339] {
   min-height: 2.5rem;
   padding-top: 0.35rem;
   padding-bottom: 0.35rem;
   padding-left: var(--size-3, 1rem);
   padding-right: var(--size-7, 2rem);
 }
-.tag-tally-textarea[data-v-cc7adb88] {
+.tag-tally-textarea[data-v-5b308339] {
   padding-right: var(--size-3, 1rem);
   min-height: 4.5em;
   resize: vertical;
 }
-.tag-tally-button[data-v-cc7adb88] {
+.tag-tally-button[data-v-5b308339] {
   width: 100%;
   padding: var(--size-2, 0.5rem) var(--size-3, 1rem);
   border-radius: var(--radius-2, 5px);
@@ -668,57 +668,57 @@
   cursor: pointer;
   font-weight: 500;
 }
-.tag-tally-button[data-v-cc7adb88]:hover {
+.tag-tally-button[data-v-5b308339]:hover {
   background: var(--background-modifier-hover);
 }
-.tag-tally-output-spacer[data-v-cc7adb88] {
+.tag-tally-output-spacer[data-v-5b308339] {
   margin-top: var(--size-2, 0.5rem);
 }
-.tag-tally-output-spacer[data-v-cc7adb88] .tag-tally-result-box__body {
+.tag-tally-output-spacer[data-v-5b308339] .tag-tally-result-box__body {
   font-size: var(--font-size-0, 0.75rem);
 }
-.tag-tally-output-text[data-v-cc7adb88] {
+.tag-tally-output-text[data-v-5b308339] {
   display: block;
 }
-.tag-tally-output-intent[data-v-cc7adb88] {
+.tag-tally-output-intent[data-v-5b308339] {
   display: block;
   margin-top: var(--size-2, 0.5rem);
   white-space: pre-wrap;
   word-break: break-word;
 }
-.tag-tally-output-dc[data-v-cc7adb88] {
+.tag-tally-output-dc[data-v-5b308339] {
   margin-top: var(--size-2, 0.5rem);
 }
-.tag-tally-output-details[data-v-cc7adb88] {
+.tag-tally-output-details[data-v-5b308339] {
   margin-top: var(--size-2, 0.5rem);
 }
-.tag-tally-output-mastery[data-v-cc7adb88] {
+.tag-tally-output-mastery[data-v-5b308339] {
   margin-top: var(--size-2, 0.5rem);
 }
 
-.tag-tally-sentence-type-row[data-v-28fbe4bc] {
+.tag-tally-sentence-type-row[data-v-80043e91] {
   display: flex;
   align-items: center;
   gap: var(--size-2, 0.5rem);
 }
-.tag-tally-sentence-type-row .tag-tally-select[data-v-28fbe4bc] {
+.tag-tally-sentence-type-row .tag-tally-select[data-v-80043e91] {
   flex: 1;
 }
-.tag-tally-wounds-options[data-v-28fbe4bc] {
+.tag-tally-wounds-options[data-v-80043e91] {
   display: flex;
   flex-wrap: wrap;
   gap: var(--size-3, 1rem);
 }
-.tag-tally-sentences-result[data-v-28fbe4bc] {
+.tag-tally-sentences-result[data-v-80043e91] {
   margin-top: var(--size-3, 1rem);
 }
-.tag-tally-checkbox-container[data-v-28fbe4bc] {
+.tag-tally-checkbox-container[data-v-80043e91] {
   display: flex;
   align-items: center;
   gap: var(--size-2, 0.5rem);
   margin-bottom: var(--size-2, 0.5rem);
 }
-.clickable-icon[data-v-28fbe4bc] {
+.clickable-icon[data-v-80043e91] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -731,7 +731,7 @@
   color: var(--gray-6, var(--text-muted));
   cursor: pointer;
 }
-.clickable-icon[data-v-28fbe4bc]:hover {
+.clickable-icon[data-v-80043e91]:hover {
   color: var(--text-normal);
   background: var(--background-modifier-hover);
 }

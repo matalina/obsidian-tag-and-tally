@@ -504,5 +504,14 @@
       { "min": 99, "max": 99, "value": "Yesterdays" },
       { "min": 100, "max": 100, "value": "Zeniths" }
     ]
+  },
+  {
+    "name": "fantasy-type-option",
+    "formula": "1d3",
+    "table": [
+      { "min": 1, "max": 1, "value": "Class" },
+      { "min": 2, "max": 2, "value": "Profession" },
+      { "min": 3, "max": 3, "value": "Criminal" }
+    ]
   }
 ]

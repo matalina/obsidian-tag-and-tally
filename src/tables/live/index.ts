@@ -9,13 +9,14 @@ import {
   EditorView,
   ViewPlugin,
 } from '@codemirror/view';
-import { editorLivePreviewField } from 'obsidian';
+import { editorInfoField, editorLivePreviewField } from 'obsidian';
 import { RandomWidget } from './random';
 import { RANDOM_REGEX } from '../random';
 import { PICK_REGEX } from '../pick';
 import { CUSTOM_REGEX } from '../custom';
 import { CustomRandomWidget, CUSTOM_RANDOM_REGEX } from '../custom-random';
 import { getTableStore } from '../store';
+import { vaultPick, vaultRoll } from '../../content/inline';
 import { RESOLVE_REGEX, executeResolveInner } from '../../resolution/resolve';
 import Plugin from '../../main';
 
@@ -47,6 +48,8 @@ class RandomPickPlugin implements PluginValue {
   buildDecorations(view: EditorView) {
     const builder = new RangeSetBuilder<Decoration>();
     const selection = view.state.selection;
+    // The note being edited, so its `setting:` frontmatter applies.
+    const sourcePath = view.state.field(editorInfoField, false)?.file?.path;
 
     for (const { from, to } of view.visibleRanges) {
       syntaxTree(view.state).iterate({
@@ -118,7 +121,10 @@ class RandomPickPlugin implements PluginValue {
                   const outputs: string[] = [];
 
                   for (const tableName of tableNames) {
-                    const tableResult = store.random(tableName);
+                    const fromVault = vaultRoll(tableName, sourcePath);
+                    const tableResult = fromVault
+                      ? { result: fromVault.result, roll: { output: fromVault.output } }
+                      : store.random(tableName);
                     results.push(tableResult.result);
                     outputs.push(tableResult.roll.output);
                   }
@@ -165,7 +171,7 @@ class RandomPickPlugin implements PluginValue {
                 const inner = match[1].trim();
                 window.setTimeout(() => {
                   try {
-                    const result = executeResolveInner(inner);
+                    const result = executeResolveInner(inner, sourcePath);
                     const mod = {
                       from,
                       to,
@@ -195,9 +201,14 @@ class RandomPickPlugin implements PluginValue {
             if (match) {
               const tableName = match[1].trim();
               try {
-                const store = getTableStore();
-                const tableResult = store.random(tableName);
-                const formatted = `${tableResult.result} ← _(${tableResult.roll.output})_`;
+                // Vault tables (or a generator) first; bundled tables answer names the vault lacks.
+                const fromVault = vaultPick(tableName, sourcePath);
+                let formatted = fromVault;
+                if (formatted === null) {
+                  const store = getTableStore();
+                  const tableResult = store.random(tableName);
+                  formatted = `${tableResult.result} ← _(${tableResult.roll.output})_`;
+                }
 
                 // Mark as replaced immediately
                 replacedPickBlocks.add(nodeKey);

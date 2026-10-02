@@ -13,12 +13,14 @@ import {
   type ITableStore,
 } from "@tag-and-tally/shared-ui";
 import { getTableStore } from "@/tables/store";
+import { getVaultContent } from "@/content/vault-content";
+import { CONTENT_SOURCE_KEY } from "@tag-and-tally/shared-ui/logic";
 import TabButton from "./TabButton.vue";
 import TravelTab from "./TravelTab.vue";
 
 // Adapter: plugin table store implements ITableStore for shared-ui
 const pluginTableStore = getTableStore();
-const tableStoreAdapter: ITableStore = {
+const bundledTableStore: ITableStore = {
   hasTable: (name) => pluginTableStore.hasTable(name),
   random: (name) => {
     const r = pluginTableStore.random(name);
@@ -29,8 +31,44 @@ const tableStoreAdapter: ITableStore = {
   getTablesBySource: () => pluginTableStore.getTablesBySource(),
   getTableDisplayName: (name: string) => pluginTableStore.getTableDisplayName(name),
 };
-setTableStore(tableStoreAdapter);
-provide("tableStore", tableStoreAdapter);
+// The bundled sentence code (used for settings the vault has no content for)
+// asks for bundled table names, so it keeps the bundled store.
+setTableStore(bundledTableStore);
+
+// The tabs see the vault's tables first, falling back to bundled names the
+// vault lacks (table presets, older notes).
+const content = getVaultContent();
+const vaultFirstTableStore: ITableStore = content
+  ? {
+      hasTable: (name) => !!content.registry.getTable(name, content.defaultSetting()) || bundledTableStore.hasTable(name),
+      random: (name) => {
+        const r = content.engine.rollTable(name, { setting: content.defaultSetting() });
+        return r ? { result: r.text, roll: Number.isNaN(r.total) ? undefined : { total: r.total } } : bundledTableStore.random(name);
+      },
+      getTableValues: (name) => {
+        const table = content.registry.getTable(name, content.defaultSetting());
+        return table
+          ? [...new Set(table.rows.map((r) => r.cells.result).filter(Boolean))]
+          : bundledTableStore.getTableValues(name);
+      },
+      // With vault tables present, list those rather than both sets side by side.
+      listTableNames: () => {
+        const names = content.registry.list("table", content.defaultSetting()).map((e) => e.name);
+        return names.length ? names : bundledTableStore.listTableNames();
+      },
+      getTablesBySource: () => {
+        const entries = content.registry.list("table", content.defaultSetting());
+        if (!entries.length) return bundledTableStore.getTablesBySource?.() ?? [];
+        const bySource = new Map<string, string[]>();
+        for (const e of entries) bySource.set(e.source, [...(bySource.get(e.source) ?? []), e.name]);
+        return [...bySource].map(([source, tableNames]) => ({ source, tableNames }));
+      },
+      getTableDisplayName: (name: string) =>
+        content.registry.getTable(name, content.defaultSetting())?.label ?? bundledTableStore.getTableDisplayName?.(name) ?? name,
+    }
+  : bundledTableStore;
+provide("tableStore", vaultFirstTableStore);
+if (content) provide(CONTENT_SOURCE_KEY, content);
 
 const plugin = inject<{ loadData: () => Promise<unknown>; saveData: (data: unknown) => Promise<void> }>("obsidianPlugin");
 const store = inject("sidebarStore")! as ReturnType<typeof import("@tag-and-tally/shared-ui").useSidebarStore>;

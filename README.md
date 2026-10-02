@@ -30,6 +30,22 @@ After enabling the plugin, open the **Tag and Tally** sidebar from the ribbon ic
 
 For inline dice resolution, use the resolution syntax described in the in-vault rulebook (Resolution chapter).
 
+## Game content
+
+Tag and Tally's tables, generators and resolutions live in your vault as ordinary notes you can read and edit:
+
+- `game/tables` — random tables, used by `pick:` and `random:`
+- `game/generators` — sentence generators such as NPC, Creature and Scene, used by `generate:` and the Sentences tab
+- `game/resolutions` — resolution tables, used by `resolve:` and the Resolution tab
+
+The folders can be changed in **Settings → Tag and Tally**.
+
+To get the Tag and Tally starter set, run **Install or update the starter set** from the command palette. Running it again after a plugin update brings in new and changed content, but never overwrites a file you have edited.
+
+The plugin offers the starter set automatically the first time it finds no game content. **If your vault already has custom tables in `_tables`, that offer won't appear** — run **Install or update the starter set** yourself. Your `_tables` tables keep working alongside the new folders.
+
+If something comes out as `[missing: …]`, run **Check game content for problems** to see which note and table are at fault.
+
 ## AI assistant (optional)
 
 Tag and Tally ships with an optional AI chat sidebar that can help with prep, lookups, and improv at the table. It is **not active out of the box** and the plugin does **not** bundle or download any AI model.
@@ -68,13 +84,14 @@ The plugin reuses Obsidian's vault API for all file access and stays within the 
   - the Travel map feature, which finds notes carrying a `mapId` in their frontmatter so it can plot them;
   - the sidebar's note-picker modal, which lets you choose a markdown file to display.
 - **Clipboard write.** The plugin only writes to the system clipboard, and only when you explicitly click a copy action: copying an AI code block, copying a Travel-map location as markdown, or copying a dice/resolution result or random-table row from the Documentation and Tables UI so you can paste it into your notes. The plugin never reads the clipboard.
+- **Starter set writes.** **Install or update the starter set** runs only when you choose it, writes the game content notes into the folders above, and only replaces a file that still matches what it installed.
 - **No filesystem access outside the vault.** All file I/O goes through Obsidian's `vault` API — the plugin does not use Node's `fs` module or any other path that would reach outside your vault.
 - **No remote network calls for AI.** AI requests are sent only to the local URL you configure in AI settings. If that URL points to `127.0.0.1` / `localhost` (the default), traffic never leaves your machine.
 - **Local persistence.** Plugin data is stored with Obsidian's built-in `loadData()` / `saveData()` API, not `localStorage` or `sessionStorage`.
 
 ## Compatibility
 
-Requires Obsidian 1.4.0 or newer. Works on desktop and mobile.
+Requires Obsidian 1.13.0 or newer. Works on desktop and mobile.
 
 ## License
 

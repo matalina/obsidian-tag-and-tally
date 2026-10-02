@@ -116,9 +116,10 @@ function normalizeSlug(slug: string): string {
   return slug.trim().toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ");
 }
 
-function findResolutionType(slug: string): string | null {
+function findResolutionType(slug: string, extraTypes: string[] = []): string | null {
   const n = normalizeSlug(slug);
-  const sorted = [...RESOLUTION_TYPES].sort((a, b) => b.length - a.length);
+  const all = [...new Set([...RESOLUTION_TYPES, ...extraTypes.map(normalizeSlug)])];
+  const sorted = all.sort((a, b) => b.length - a.length);
   for (const t of sorted) {
     if (t === n) return t;
   }
@@ -129,7 +130,11 @@ function findResolutionType(slug: string): string | null {
  * Parse body after `resolve:` (hyphenated slugs, e.g. `combat-opening 7`).
  * `+` / `-` trailing tokens set likelihood for oracle, insights, secrets only (+ = more likely → mod -3).
  */
-export function parseResolveInline(inner: string): ParseResolveInlineResult {
+/**
+ * `extraTypes` adds resolution types defined elsewhere (the plugin's vault
+ * resolutions) to the built-in list.
+ */
+export function parseResolveInline(inner: string, extraTypes: string[] = []): ParseResolveInlineResult {
   const trimmed = inner.trim();
   if (!trimmed) return { error: "Empty resolve command" };
 
@@ -140,7 +145,7 @@ export function parseResolveInline(inner: string): ParseResolveInlineResult {
   if (last === "+" || last === "-") {
     const typeSlug = withoutLast.join(" ");
     if (!typeSlug) return { error: "Missing resolution type before +/-" };
-    const resolved = findResolutionType(typeSlug);
+    const resolved = findResolutionType(typeSlug, extraTypes);
     if (!resolved) return { error: `Unknown resolution type: ${typeSlug}` };
     if (BINARY_TYPES.has(resolved)) {
       return { error: `${resolved} takes no arguments` };
@@ -159,7 +164,7 @@ export function parseResolveInline(inner: string): ParseResolveInlineResult {
     if (lev < 0 || lev > 10) return { error: `Level must be 0–10, got ${lev}` };
     const typeSlug = withoutLast.join(" ");
     if (!typeSlug) return { error: "Missing resolution type before level" };
-    const resolved = findResolutionType(typeSlug);
+    const resolved = findResolutionType(typeSlug, extraTypes);
     if (!resolved) return { error: `Unknown resolution type: ${typeSlug}` };
     if (BINARY_TYPES.has(resolved)) {
       return { error: `${resolved} takes no arguments` };
@@ -173,7 +178,7 @@ export function parseResolveInline(inner: string): ParseResolveInlineResult {
   }
 
   const typeSlug = tokens.join(" ");
-  const resolved = findResolutionType(typeSlug);
+  const resolved = findResolutionType(typeSlug, extraTypes);
   if (!resolved) return { error: `Unknown resolution type: ${typeSlug}` };
   if (BINARY_TYPES.has(resolved)) {
     return { resolutionType: resolved, level: 0, likelihoodMod: 0 };
@@ -189,6 +194,13 @@ export function runResolution(params: {
   level: number;
   likelihoodMod: number;
   questionOrAction: string;
+  /**
+   * Effect text for a roll from another source (the plugin's vault
+   * resolutions). Return undefined to use the bundled table.
+   */
+  lookupEffect?: (resolutionType: string, roll: number, dc: number) => string | undefined;
+  /** Keywords for oracle and task results; undefined uses the bundled list. */
+  keywords?: () => string[] | undefined;
 }): ResolutionResult {
   const { resolutionType, level, likelihoodMod, questionOrAction } = params;
   if (BINARY_TYPES.has(resolutionType)) {
@@ -237,13 +249,14 @@ export function runResolution(params: {
   const capitalizedType =
     resolutionType.charAt(0).toUpperCase() + resolutionType.slice(1);
   let thirdLine = "";
-  const tableDetails = getResolutionTableEntry(resolutionType, rollResult, dc);
+  const tableDetails =
+    params.lookupEffect?.(resolutionType, rollResult, dc) ?? getResolutionTableEntry(resolutionType, rollResult, dc);
   if (tableDetails && tableDetails !== "--") thirdLine = tableDetails;
   else if (
     (resolutionType === "oracle" || resolutionType === "task") &&
     (resolutionResult.includes("and") || resolutionResult.includes("but"))
   )
-    thirdLine = getRandomKeywords().join(", ");
+    thirdLine = (params.keywords?.() ?? getRandomKeywords()).join(", ");
   const isCritical =
     (rollResult === 1 || rollResult === 20) &&
     !NO_MASTERY_TYPES.has(resolutionType);

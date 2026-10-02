@@ -1,5 +1,6 @@
 import { App, TFile } from "obsidian";
 import { getTableStore } from "./store";
+import { vaultRollInline } from "../content/inline";
 
 export const RANDOM_REGEX = /`random\s*:\s*(.+?)`/;
 export const RANDOM_REGEX_G = /`random\s*:\s*(.+?)`/g;
@@ -45,6 +46,9 @@ export class RandomWidget {
     }
 
     private rollTable(): { result: string; output: string } {
+        // Vault tables first; the bundled tables answer names the vault lacks.
+        const fromVault = vaultRollInline(this.tableName, this.file?.path);
+        if (fromVault) return fromVault;
         const store = getTableStore();
         const tableResult = store.random(this.tableName);
         return {
