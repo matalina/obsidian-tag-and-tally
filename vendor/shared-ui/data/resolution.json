@@ -173,7 +173,7 @@
         "Fail, but": "Collectors come knocking but are understanding",
         "Success, but": "Collectors offer an alternative payment method -- do this for me, and I'll let you off (Negotiations)",
         "Success": "--",
-        "Success, and": "Collectors are feeling generous. Instead of hindered by two wealth check, hinder your check at the end of the session by 1 to see if you clear your debt."
+        "Success, and": "Collectors are feeling generous. Hinder your end-of-session Status check by 1 instead of 2 to see if you clear your debt."
       },
       "harvesting": {
         "Fail, and": "You failed to harvest the item and destroyed the resource",
@@ -336,7 +336,7 @@
       { "min": "2", "max": "DC-6", "value": "Fail, but\nCollectors come knocking but are understanding", "formula": "2 to DC-6" },
       { "min": "DC-5", "max": "DC-1", "value": "Success, but\nCollectors offer an alternative payment method -- do this for me, and I'll let you off (Negotiations)", "formula": "DC-5 to DC-1" },
       { "min": "DC", "max": "DC+4", "value": "Success\n--", "formula": "DC to DC+4" },
-      { "min": "DC+5", "max": "DC+5+", "value": "Success, and\nCollectors are feeling generous. Instead of hindered by two wealth check, hinder your check at the end of the session by 1 to see if you clear your debt.", "formula": "DC+5+" }
+      { "min": "DC+5", "max": "DC+5+", "value": "Success, and\nCollectors are feeling generous. Hinder your end-of-session Status check by 1 instead of 2 to see if you clear your debt.", "formula": "DC+5+" }
     ]
   },
   {

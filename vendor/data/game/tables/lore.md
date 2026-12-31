@@ -677,33 +677,34 @@
 
 | 1d4 | Result |
 | --- | ------ |
-| 1-2 | Location |
-| 3 | Strength |
-| 4 | Weakness |
+| 1 | Motive |
+| 2 | Strength |
+| 3 | Weakness |
+| 4 | Location |
 
 ## Insight Modifier Npc
 
-| 1d4 | Result |
+| 1d6 | Result |
 | --- | ------ |
-| 1 | Secret |
-| 2-3 | Goal |
-| 4 | Location |
+| 1-2 | Secret |
+| 3-4 | Goal |
+| 5-6 | Location |
 
 ## Insight Modifier Faction
 
-| 1d4 | Result |
+| 1d6 | Result |
 | --- | ------ |
-| 1 | Secret |
-| 2 | Goal |
-| 3 | Location |
-| 4 | Leader |
+| 1-2 | Secret |
+| 3-4 | Goal |
+| 5-6 | Location |
 
 ## Insight Modifier Quest
 
-| 1d4 | Result |
+| 1d6 | Result |
 | --- | ------ |
-| 1-2 | Plan |
-| 3-4 | Location |
+| 1-3 | Plan |
+| 4-5 | Location |
+| 6 | Countdown |
 
 ## Insight Modifier Character Arc
 

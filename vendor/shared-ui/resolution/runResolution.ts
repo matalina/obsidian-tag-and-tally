@@ -72,6 +72,8 @@ function getResolutionTableEntry(
         else continue;
       } else continue;
     } else continue;
+    // A range whose top falls below its bottom still covers its bottom (as in the roll result below).
+    if (maxValue < minValue) maxValue = minValue;
     if (rollResult >= minValue && rollResult <= maxValue) {
       const value = entry.value;
       const lines = value.split("\n");
@@ -238,7 +240,9 @@ export function runResolution(params: {
   const isOracle = resolutionType === "oracle";
   let resolutionResult = "";
   if (rollResult === 1) resolutionResult = isOracle ? "No, and" : "Fail, and";
-  else if (rollResult >= 2 && rollResult <= dc - 6)
+  // A roll of 2 is always "Fail, but", even when DC-6 is below 2 (levels 1 and 2), so
+  // "Success, but" starts at 3 at the earliest.
+  else if (rollResult >= 2 && rollResult <= Math.max(2, dc - 6))
     resolutionResult = isOracle ? "No, but" : "Fail, but";
   else if (rollResult >= dc - 5 && rollResult <= dc - 1)
     resolutionResult = isOracle ? "Yes, but" : "Success, but";

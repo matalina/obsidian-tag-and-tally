@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { inject, ref } from "vue";
+import { SEND_RESULT_KEY } from "@shared-ui/send-result";
+import SendButton from "./SendButton.vue";
 import TagTallyIcon from "./TagTallyIcon.vue";
 
 const props = withDefaults(
   defineProps<{
     copyValue: string;
+    /** What the Send button sends, when it differs from copyValue. Empty disables it. */
+    sendValue?: string;
     content?: string;
     contentMode?: "text" | "html";
     error?: boolean;
@@ -13,6 +17,7 @@ const props = withDefaults(
 );
 
 const copyFeedback = ref(false);
+const canSend = inject(SEND_RESULT_KEY, null) !== null;
 
 async function copy() {
   if (!props.copyValue) return;
@@ -30,7 +35,7 @@ async function copy() {
 <template>
   <div
     class="tag-tally-result-box"
-    :class="{ 'tag-tally-result-box--error': error }"
+    :class="{ 'tag-tally-result-box--error': error, 'tag-tally-result-box--sendable': canSend }"
   >
     <button
       type="button"
@@ -40,6 +45,10 @@ async function copy() {
     >
       <TagTallyIcon :name="copyFeedback ? 'check' : 'copy'" />
     </button>
+    <SendButton
+      class="tag-tally-result-box__copy tag-tally-result-box__send"
+      :text="sendValue ?? copyValue"
+    />
     <div class="tag-tally-result-box__body">
       <template v-if="content != null && content !== ''">
         <div v-if="contentMode === 'html'" class="tag-tally-result-box__content" v-html="content" />
@@ -95,6 +104,16 @@ async function copy() {
   color: var(--text-normal);
   background: var(--gray-2, #f0f0f0);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.tag-tally-result-box--sendable {
+  padding-right: 5rem;
+}
+.tag-tally-result-box__send {
+  right: 3.5rem;
+}
+.tag-tally-result-box__send:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .tag-tally-result-box__body {
   display: block;

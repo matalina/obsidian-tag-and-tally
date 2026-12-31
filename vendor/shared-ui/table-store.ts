@@ -2,6 +2,8 @@
  * Abstraction for table lookups used by SentencesTab and sentence generator.
  */
 
+import type { TablePreset } from "./table-presets";
+
 export interface TableResult {
   result: string;
   roll?: { total: number };
@@ -23,6 +25,8 @@ export interface ITableStore {
   getTablesBySource?(): TablesBySource[];
   /** Optional: display name for the table (e.g. "Character Motivation Verb"). If missing, tab falls back to formatting the table name. */
   getTableDisplayName?(tableName: string): string;
+  /** Optional: presets to list after the built-in ones, e.g. one per set of extras. */
+  getPresets?(): TablePreset[];
 }
 
 let tableStoreInstance: ITableStore | null = null;

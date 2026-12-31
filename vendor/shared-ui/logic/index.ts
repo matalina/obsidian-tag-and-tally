@@ -26,6 +26,8 @@ export {
 
 export { createTableStoreFromSources, type TableSourceInput } from "./table-store";
 
+export * from "../extras";
+
 export {
   generateSentenceByType,
   type GenerateSentenceOptions,

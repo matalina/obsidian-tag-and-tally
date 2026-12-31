@@ -6,6 +6,7 @@ import {
   ResolutionTab,
   SentencesTab,
   SpellCalculatorTab,
+  CraftingCalculatorTab,
   CardsTab,
   DiceTab,
   RandomTablesTab,
@@ -16,7 +17,6 @@ import { getTableStore } from "@/tables/store";
 import { getVaultContent } from "@/content/vault-content";
 import { CONTENT_SOURCE_KEY } from "@tag-and-tally/shared-ui/logic";
 import TabButton from "./TabButton.vue";
-import TravelTab from "./TravelTab.vue";
 
 // Adapter: plugin table store implements ITableStore for shared-ui
 const pluginTableStore = getTableStore();
@@ -76,9 +76,9 @@ const { activeTab } = storeToRefs(store);
 
 const tabs: { name: TabName; label: string; icon: string }[] = [
     { name: "resolution", label: "Resolution", icon: "scale" },
-    { name: "travel", label: "Travel", icon: "hexagon" },
     { name: "sentences", label: "Sentences", icon: "scroll-text" },
     { name: "spell", label: "Spell Calculator", icon: "sparkles" },
+    { name: "crafting", label: "Crafting Calculator", icon: "hammer" },
     { name: "cards", label: "Cards", icon: "layers" },
     { name: "dice", label: "Dice", icon: "dices" },
     { name: "tables", label: "Random Tables", icon: "table" },
@@ -94,8 +94,6 @@ async function persist() {
     const data = (await plugin.loadData()) as Record<string, unknown> || {};
     data.tagTallyViewState = {
         activeTab: store.activeTab,
-        selectedMapPath: store.selectedMapPath ?? undefined,
-        hexInputValue: store.hexInputValue,
         theme: store.theme,
         sentencesTheme: store.sentencesTheme,
         selectedSentenceType: store.selectedSentenceType,
@@ -145,9 +143,9 @@ watch(
         <div class="tag-tally-tab-content-container">
             <div class="tag-tally-tab-content active">
                 <ResolutionTab v-if="activeTab === 'resolution'" />
-                <TravelTab v-else-if="activeTab === 'travel'" />
                 <SentencesTab v-else-if="activeTab === 'sentences'" />
                 <SpellCalculatorTab v-else-if="activeTab === 'spell'" />
+                <CraftingCalculatorTab v-else-if="activeTab === 'crafting'" />
                 <CardsTab v-else-if="activeTab === 'cards'" />
                 <DiceTab v-else-if="activeTab === 'dice'" />
                 <RandomTablesTab v-else-if="activeTab === 'tables'" />

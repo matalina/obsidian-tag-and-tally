@@ -1,15 +1,14 @@
 import "./styles/callouts-custom.css";
-import "./styles/text-mapper.css";
 
 // Tab components (use in plugin sidebar and app pages)
 export { default as ResolutionTab } from "./components/ResolutionTab.vue";
 export { default as SentencesTab } from "./components/SentencesTab.vue";
 export { default as SpellCalculatorTab } from "./components/SpellCalculatorTab.vue";
+export { default as CraftingCalculatorTab } from "./components/CraftingCalculatorTab.vue";
 export { default as CardsTab } from "./components/CardsTab.vue";
 export { default as DiceTab } from "./components/DiceTab.vue";
 export { default as RandomTablesTab } from "./components/RandomTablesTab.vue";
-export { default as MapTab } from "./components/MapTab.vue";
-export { default as MapSourceEditor } from "./components/MapSourceEditor.vue";
+export { default as ExtrasTab } from "./components/ExtrasTab.vue";
 export { default as ResultBox } from "./components/ResultBox.vue";
 export { default as RulebookPanel } from "./components/RulebookPanel.vue";
 export { default as RulebookRoot } from "./components/RulebookRoot.vue";
@@ -28,6 +27,9 @@ export {
   type RulebookPayload,
 } from "./rulebook/rulebook-markdown";
 
+// Send a result to the host app (the Chrome extension)
+export { SEND_RESULT_KEY, type SendResult } from "./send-result";
+
 // Sidebar store (Pinia)
 export {
   useSidebarStore,
@@ -43,6 +45,9 @@ export {
   type TableResult,
   type TablesBySource,
 } from "./table-store";
+
+// Extras: tables the player adds from a file
+export { EXTRAS_KEY, type ExtrasStore } from "./extras";
 
 // Resolution
 export {
@@ -64,6 +69,9 @@ export {
 
 // Spell calc
 export * from "./spell-calc";
+
+// Crafting calc
+export * from "./crafting-calc";
 
 // Cards
 export { getCardStore } from "./cards/store";
@@ -100,21 +108,8 @@ export {
   type TablePresetEntry,
 } from "./table-presets";
 
-// Text Mapper
-export {
-  useTextMapper,
-  type SaveBlobFn,
-  type HexClickHandler,
-} from "./composables/useTextMapper";
-
 // Rulebook search
 export {
   useRulebookSearch,
   type RulebookSearchHit,
 } from "./composables/useRulebookSearch";
-export {
-  TextMapperParser,
-  getHexNeighbors,
-  Point,
-  Orientation,
-} from "./text-mapper";

@@ -5,11 +5,11 @@
     "table": [
       { "min": 1, "max": 3, "value": "Nothing" },
       { "min": 4, "max": 5, "value": "Trap" },
-      { "min": 5, "max": 9, "value": "1d4 Level 3 Creatures" },
+      { "min": 6, "max": 9, "value": "1d4 Creatures" },
       { "min": 10, "max": 11, "value": "Ally NPC" },
       { "min": 12, "max": 15, "value": "Rival NPC" },
       { "min": 16, "max": 17, "value": "Trick/First Encounter" },
-      { "min": 13, "max": 20, "value": "Survivor" }
+      { "min": 18, "max": 20, "value": "Survivor" }
     ]
   },
   {

@@ -4,7 +4,7 @@ import { getTableStore } from '../tables/store';
 export const SENTENCE_TEMPLATES: Record<string, string> = {
   Scene: 'This scene is a {scene-descriptor} {scene-type} that {scene-[scene-type]}',
   Creature:
-    '**{creature-name-prefix} {creature-name-[creature-type]}** ({creature-disposition} {creature-descriptor} {creature-type}): This creature {creature-motivation} and attacks with {creature-attack-choice-[damage-type]} for {damage-type} damage. It features a unique ability to {creature-special-ability-[creature-type]}. It {creature-strength-[creature-type]} and {creature-weakness-[creature-type]}.',
+    '**{creature-name-prefix} {creature-name-[creature-type]}** ({creature-disposition} {creature-descriptor} {creature-type}): This creature [has a motivation] and attacks with {creature-attack-choice-[damage-type]} for {damage-type} damage. It features a unique ability to {creature-special-ability-[creature-type]}. It [has a strength] and [has a weakness].',
   Quest: '{quest-type} {quest-objective-[quest-type]}',
   'NPC/Character':
     '**Name** is a {(theme)-descriptor} {(theme)-species} {(theme)-type-[option]} who {(theme)-does-something}. They are motivated by {character-motivation} and want to {character-goal}. In combat, they deal {wound-damage} damage with {character-attack-choice}, but they {character-secret}.',
@@ -16,7 +16,7 @@ export const SENTENCE_TEMPLATES: Record<string, string> = {
   'Blood Magic Trauma':
     'This wound is a {wound-blood-magic-descriptor} {wound-blood-magic-mark} located on {wound-blood-magic-body-part} that {wound-blood-magic-detriment}.',
   Faction:
-    '**{(theme)-faction-name-pattern}** is a {(theme)-faction-descriptor} {(theme)-faction-organization-type} that {(theme)-faction-core-function} and {(theme)-faction-goal}. Despite their outward reputation, they {(theme)-faction-secret}.',
+    '**{(theme)-faction-name-pattern}** is a {(theme)-faction-descriptor} {(theme)-faction-organization-type} that {(theme)-faction-core-function} and {(theme)-faction-goal}. Despite their outward reputation, they [have a secret].',
   Location: 'This location is a {location-descriptive} {location-type} that {location-distinctive-feature}',
   Dungeon:
     '**{(theme)-dungeon-name-pattern}** is a {(theme)-dungeon-descriptive} {(theme)-dungeon-type} that {(theme)-dungeon-distinctive-feature}',

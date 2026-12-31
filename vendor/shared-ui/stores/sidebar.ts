@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import type { CardsTabState } from "@shared-ui/cards/types";
 import type { DiceTabState } from "@shared-ui/dice/types";
 
-export type TabName = "resolution" | "travel" | "sentences" | "spell" | "cards" | "dice" | "tables" | "map";
+export type TabName = "resolution" | "sentences" | "spell" | "crafting" | "cards" | "dice" | "tables" | "extras";
 
 const DEFAULT_SIDEBAR_WIDTH_PX = 480; // ~1/4 of 1920px
 const SIDEBAR_WIDTH_MIN_PX = 280;
@@ -14,8 +14,6 @@ function clampSidebarWidth(px: number) {
 
 export interface SidebarState {
     activeTab: TabName;
-    selectedMapPath: string | null;
-    hexInputValue: string;
     theme: string;
     sentencesTheme: string;
     selectedSentenceType: string;
@@ -33,8 +31,6 @@ export interface SidebarState {
 
 const defaultState: SidebarState = {
     activeTab: "resolution",
-    selectedMapPath: null,
-    hexInputValue: "0000",
     theme: "terrain",
     sentencesTheme: "fantasy",
     selectedSentenceType: "Scene",
@@ -53,12 +49,10 @@ export const useSidebarStore = defineStore("sidebar", {
     actions: {
         hydrate(loaded: Partial<SidebarState> | null) {
             if (!loaded) return;
-            const validTabs: TabName[] = ["resolution", "travel", "sentences", "spell", "cards", "dice", "tables", "map"];
+            const validTabs: TabName[] = ["resolution", "sentences", "spell", "crafting", "cards", "dice", "tables", "extras"];
             if (loaded.activeTab && validTabs.includes(loaded.activeTab)) {
                 this.activeTab = loaded.activeTab;
             }
-            if (loaded.selectedMapPath !== undefined) this.selectedMapPath = loaded.selectedMapPath;
-            if (loaded.hexInputValue !== undefined) this.hexInputValue = loaded.hexInputValue;
             if (loaded.theme !== undefined) this.theme = loaded.theme;
             if (loaded.sentencesTheme !== undefined) this.sentencesTheme = loaded.sentencesTheme;
             if (loaded.selectedSentenceType !== undefined) this.selectedSentenceType = loaded.selectedSentenceType;

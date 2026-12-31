@@ -50,9 +50,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Start the release notes with this version's section of CHANGELOG.md.
+          awk -v v="## $GITHUB_REF_NAME" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > /tmp/notes.md
           gh release create "$GITHUB_REF_NAME" \
             dist/main.js \
             dist/manifest.json \
             dist/styles.css \
             --title "$GITHUB_REF_NAME" \
+            --notes-file /tmp/notes.md \
             --generate-notes

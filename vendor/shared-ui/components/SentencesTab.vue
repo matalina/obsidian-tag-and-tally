@@ -11,6 +11,7 @@ import {
   slugify,
   type ContentSource,
 } from "@shared-ui/content";
+import { toHtml } from "@shared-ui/result-html";
 import ResultBox from "./ResultBox.vue";
 import TagTallyIcon from "./TagTallyIcon.vue";
 
@@ -153,16 +154,6 @@ function generateBundled(): void {
 function updateGenerated() {
   if (useVault.value) generateFromVault();
   else generateBundled();
-}
-
-/** Vault text is user-editable, so escape it before adding the bold and line breaks. */
-function toHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\*\*([^*]*)\*\*/g, "<strong>$1</strong>")
-    .replace(/\n/g, "<br>");
 }
 
 const generatedHtml = computed(() => {
