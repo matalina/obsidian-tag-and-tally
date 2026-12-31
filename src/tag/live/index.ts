@@ -16,13 +16,14 @@ import {
 import { editorLivePreviewField } from "obsidian";
 import { TagWidget } from "./tag";
 import { TAG_REGEX } from "../tag";
+import { isCommandOff } from "../../commands/shared";
 import Plugin from "../../main";
 
 // Live preview mode inline elements for tags
 class TagPlugin implements PluginValue {
     decorations: DecorationSet;
 
-    constructor(view: EditorView) {
+    constructor(view: EditorView, private plugin: Plugin) {
         this.buildDecorations(view);
     }
 
@@ -61,6 +62,7 @@ class TagPlugin implements PluginValue {
                     }
 
                     const text = view.state.doc.sliceString(from, to).trim();
+                    if (isCommandOff(this.plugin.settings, text)) return;
 
                     // `tag:(type) T(tier) (Tag information) %(tally)`
                     if (TAG_REGEX.test(text)) {
@@ -98,5 +100,5 @@ const pluginSpec: PluginSpec<TagPlugin> = {
 };
 
 export const tagExtension = (plugin: Plugin) => {
-    return ViewPlugin.fromClass(TagPlugin, pluginSpec);
+    return ViewPlugin.define((view) => new TagPlugin(view, plugin), pluginSpec);
 };

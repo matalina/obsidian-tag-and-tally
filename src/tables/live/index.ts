@@ -18,6 +18,7 @@ import { CustomRandomWidget, CUSTOM_RANDOM_REGEX } from '../custom-random';
 import { getTableStore } from '../store';
 import { vaultPick, vaultRoll } from '../../content/inline';
 import { RESOLVE_REGEX, executeResolveInner } from '../../resolution/resolve';
+import { isCommandOff } from '../../commands/shared';
 import Plugin from '../../main';
 
 // Track which pick blocks have been replaced to prevent multiple replacements
@@ -27,7 +28,7 @@ const replacedPickBlocks = new Set<string>();
 class RandomPickPlugin implements PluginValue {
   decorations: DecorationSet;
 
-  constructor(view: EditorView) {
+  constructor(view: EditorView, private plugin: Plugin) {
     this.buildDecorations(view);
   }
 
@@ -75,6 +76,7 @@ class RandomPickPlugin implements PluginValue {
 
           const rawText = view.state.doc.sliceString(from, to);
           const text = rawText.trim();
+          if (isCommandOff(this.plugin.settings, text)) return;
           const nodeKey = `${node.from}-${node.to}`;
 
           // Skip if already replaced
@@ -288,5 +290,5 @@ const pluginSpec: PluginSpec<RandomPickPlugin> = {
 };
 
 export const randomPickExtension = (plugin: Plugin) => {
-  return ViewPlugin.fromClass(RandomPickPlugin, pluginSpec);
+  return ViewPlugin.define((view) => new RandomPickPlugin(view, plugin), pluginSpec);
 };

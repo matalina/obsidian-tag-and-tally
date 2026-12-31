@@ -44,7 +44,13 @@ To get the Tag and Tally starter set, run **Install or update the starter set** 
 
 The plugin offers the starter set automatically the first time it finds no game content. **If your vault already has custom tables in `_tables`, that offer won't appear** — run **Install or update the starter set** yourself. Your `_tables` tables keep working alongside the new folders.
 
+The notes belong to your vault, so they stay if you turn off or delete the plugin.
+
 If something comes out as `[missing: …]`, run **Check game content for problems** to see which note and table are at fault.
+
+### Commands shared with other plugins
+
+If another plugin answers the same inline command, turn off Tag and Tally's version in **Settings → Tag and Tally → Commands shared with other plugins**. Each command has its own toggle. Tag and Tally then leaves that code alone, and everything else keeps working. Right now the list has `pick:`, which [Resolution and Random Tables](https://github.com/matalina/obsidian-resolution-random-tables) also uses.
 
 ## Looking for the all-in-one version?
 

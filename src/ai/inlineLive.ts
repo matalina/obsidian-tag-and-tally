@@ -11,6 +11,7 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import { editorLivePreviewField, TFile } from "obsidian";
+import { isCommandOff } from "../commands/shared";
 import type TextMapperPlugin from "../main";
 import {
   AI_REGEX,
@@ -88,6 +89,7 @@ class AiInlinePlugin implements PluginValue {
           const text = view.state.doc.sliceString(fullFrom, fullTo);
           const m = text.match(AI_REGEX);
           if (!m) return;
+          if (isCommandOff(this.plugin.settings, text)) return;
 
           const key = buildInflightKey(file.path, fullFrom, text);
           if (this.fired.has(key)) return;

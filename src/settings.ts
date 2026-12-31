@@ -6,6 +6,12 @@ import {
   isAiControlKey,
   setAiControlValue,
 } from "./ai/settingsTab";
+import {
+  getSharedCommandValue,
+  isSharedCommandKey,
+  setSharedCommandValue,
+  sharedCommandSettingDefinitions,
+} from "./commands/shared";
 import { textReplacementSettingDefinitions } from "./replacements/settingsTab";
 
 export interface TextReplacement {
@@ -25,6 +31,8 @@ export interface TextMapperSettings {
     globalPromptFolder: string;
     textReplacementsEnabled: boolean;
     textReplacements: TextReplacement[];
+    /** Inline commands left to another plugin, by verb (see commands/shared.ts). */
+    disabledCommands: string[];
     /** Vault path -> hash of the starter-set file as last installed, to spot user edits. */
     starterSetHashes: Record<string, string>;
     /** Whether the one-time "install the starter set?" prompt has been answered. */
@@ -42,6 +50,7 @@ export const DEFAULT_SETTINGS: TextMapperSettings = {
     globalPromptFolder: "game/ai/global",
     textReplacementsEnabled: true,
     textReplacements: [],
+    disabledCommands: [],
     starterSetHashes: {},
     starterSetOffered: false,
 };
@@ -170,6 +179,7 @@ export class TextMapperSettingTab extends PluginSettingTab {
                 name: "Plugin version",
                 desc: `Tag and Tally plugin v${this.plugin.manifest.version}`,
             },
+            ...sharedCommandSettingDefinitions(),
             // update(), not display(): these sections add and remove rows,
             // which changes the shape of the definitions.
             ...textReplacementSettingDefinitions(this.plugin, () => this.update()),
@@ -185,6 +195,9 @@ export class TextMapperSettingTab extends PluginSettingTab {
         if (isAiControlKey(key)) {
             return getAiControlValue(this.plugin, key);
         }
+        if (isSharedCommandKey(key)) {
+            return getSharedCommandValue(this.plugin.settings, key);
+        }
         return this.plugin.settings[key as keyof TextMapperSettings];
     }
 
@@ -199,6 +212,12 @@ export class TextMapperSettingTab extends PluginSettingTab {
     async setControlValue(key: string, value: unknown): Promise<void> {
         if (isAiControlKey(key)) {
             await setAiControlValue(this.plugin, key, value);
+            return;
+        }
+
+        if (isSharedCommandKey(key)) {
+            setSharedCommandValue(this.plugin.settings, key, value === true);
+            await this.plugin.saveSettings();
             return;
         }
 
