@@ -46,6 +46,12 @@ The plugin offers the starter set automatically the first time it finds no game 
 
 If something comes out as `[missing: …]`, run **Check game content for problems** to see which note and table are at fault.
 
+## Looking for the all-in-one version?
+
+**Version 0.1.54 is the last release with maps, clocks and trackers built in.** From 0.3.0 on, they live in two separate plugins, described below. Your notes don't need any changes.
+
+If you would rather stay on the all-in-one version, download `manifest.json`, `main.js` and `styles.css` from [release 0.1.54](https://github.com/matalina/obsidian-tag-and-tally/releases/tag/0.1.54) and follow the manual installation steps above. It won't get new features or rules, and updating the plugin in Obsidian will replace it.
+
 ## Maps
 
 Tag and Tally does not draw maps itself. To draw hexcrawls, dungeons, pointcrawls and citycrawls in your notes, install [Crawl Mapper](https://github.com/matalina/obsidian-crawl-mapper) from **Settings → Community plugins → Browse**. Maps already written in `text-mapper` code blocks keep working there.
