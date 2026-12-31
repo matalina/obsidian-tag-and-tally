@@ -46,6 +46,14 @@ The plugin offers the starter set automatically the first time it finds no game 
 
 If something comes out as `[missing: …]`, run **Check game content for problems** to see which note and table are at fault.
 
+## Maps
+
+Tag and Tally does not draw maps itself. To draw hexcrawls, dungeons, pointcrawls and citycrawls in your notes, install [Crawl Mapper](https://github.com/matalina/obsidian-crawl-mapper) from **Settings → Community plugins → Browse**. Maps already written in `text-mapper` code blocks keep working there.
+
+## Clocks and trackers
+
+Tag and Tally does not draw clocks or tick boxes itself. Install [Clocks and Trackers](https://github.com/matalina/obsidian-clocks-trackers) from **Settings → Community plugins → Browse** to get clickable `boxes:`, `circles:`, `clocks:` and `tally:` widgets. The character sheets this plugin creates use `boxes:` for wounds and quests, and show it as plain code without that plugin. Clocks and trackers already in your notes keep working there.
+
 ## AI assistant (optional)
 
 Tag and Tally ships with an optional AI chat sidebar that can help with prep, lookups, and improv at the table. It is **not active out of the box** and the plugin does **not** bundle or download any AI model.
@@ -79,11 +87,10 @@ All four commands run through the same local model and access rules as the chat 
 
 The plugin reuses Obsidian's vault API for all file access and stays within the rules an Obsidian community plugin is expected to follow. A few specifics that may show up in plugin reviews or security scans:
 
-- **Vault file enumeration.** The plugin lists markdown files in your vault for three things:
+- **Vault file enumeration.** The plugin lists markdown files in your vault for two things:
   - the AI assistant's `@mention` autocomplete, vault search, and folder-listing tools (all gated by the Access mode you choose, and **inert until you configure a local model**);
-  - the Travel map feature, which finds notes carrying a `mapId` in their frontmatter so it can plot them;
   - the sidebar's note-picker modal, which lets you choose a markdown file to display.
-- **Clipboard write.** The plugin only writes to the system clipboard, and only when you explicitly click a copy action: copying an AI code block, copying a Travel-map location as markdown, or copying a dice/resolution result or random-table row from the Documentation and Tables UI so you can paste it into your notes. The plugin never reads the clipboard.
+- **Clipboard write.** The plugin only writes to the system clipboard, and only when you explicitly click a copy action: copying an AI code block or copying a dice/resolution result or random-table row from the Documentation and Tables UI so you can paste it into your notes. The plugin never reads the clipboard.
 - **Starter set writes.** **Install or update the starter set** runs only when you choose it, writes the game content notes into the folders above, and only replaces a file that still matches what it installed.
 - **No filesystem access outside the vault.** All file I/O goes through Obsidian's `vault` API — the plugin does not use Node's `fs` module or any other path that would reach outside your vault.
 - **No remote network calls for AI.** AI requests are sent only to the local URL you configure in AI settings. If that URL points to `127.0.0.1` / `localhost` (the default), traffic never leaves your machine.

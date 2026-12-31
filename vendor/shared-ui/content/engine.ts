@@ -350,8 +350,11 @@ export class ContentEngine {
     }
     for (const row of entry.rows) {
       const min = this.boundValue(row.min, entry, ctx);
-      const max = row.max === null ? Infinity : this.boundValue(row.max, entry, ctx);
+      let max = row.max === null ? Infinity : this.boundValue(row.max, entry, ctx);
       if (min === null || max === null) continue;
+      // A range whose top falls below its bottom still covers its bottom: at a low DC,
+      // "2–dc-6" (Fail, but) keeps the roll of 2, so "dc-5–dc-1" can't claim it.
+      if (max < min) max = min;
       if (total >= min && total <= max) return { row, total, output };
     }
     ctx.warnings.push(`${entry.name}: no row covers a roll of ${total}`);

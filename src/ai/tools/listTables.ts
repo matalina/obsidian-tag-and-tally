@@ -25,7 +25,7 @@ function renderVault(ctx: ToolContext, kind: keyof typeof KIND_TO_CONTENT, sourc
   return capped(`# ${kind}`, [...bySource].sort(([a], [b]) => a.localeCompare(b)));
 }
 
-/** The bundled tables, which answer names the vault lacks (older notes, the Travel tab). */
+/** The bundled tables, which answer names the vault lacks (older notes). */
 function renderBundled(source?: string): string {
   const groups = getTableStore()
     .getTablesBySource()

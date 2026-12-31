@@ -14,7 +14,6 @@ export interface TextReplacement {
 }
 
 export interface TextMapperSettings {
-    saveLocation: string;
     tablesFolder: string;
     generatorsFolder: string;
     resolutionsFolder: string;
@@ -24,7 +23,6 @@ export interface TextMapperSettings {
     systemPromptFolder: string;
     gmPersonalityFolder: string;
     globalPromptFolder: string;
-    factionOverlaysVisible: boolean;
     textReplacementsEnabled: boolean;
     textReplacements: TextReplacement[];
     /** Vault path -> hash of the starter-set file as last installed, to spot user edits. */
@@ -34,7 +32,6 @@ export interface TextMapperSettings {
 }
 
 export const DEFAULT_SETTINGS: TextMapperSettings = {
-    saveLocation: "_saved-maps",
     tablesFolder: "game/tables",
     generatorsFolder: "game/generators",
     resolutionsFolder: "game/resolutions",
@@ -43,7 +40,6 @@ export const DEFAULT_SETTINGS: TextMapperSettings = {
     systemPromptFolder: "game/ai/prompts",
     gmPersonalityFolder: "game/ai/gm",
     globalPromptFolder: "game/ai/global",
-    factionOverlaysVisible: true,
     textReplacementsEnabled: true,
     textReplacements: [],
     starterSetHashes: {},
@@ -73,12 +69,6 @@ const FOLDER_SETTINGS: {
     placeholder: string;
     reload?: (plugin: TextMapperPlugin) => Promise<void> | undefined;
 }[] = [
-    {
-        key: "saveLocation",
-        name: "Save location",
-        desc: "Folder path where PNG exports will be saved (default: _saved-maps). Use an empty string to save in the same folder as the current note.",
-        placeholder: "_saved-maps",
-    },
     {
         key: "tablesFolder",
         name: "Tables folder",

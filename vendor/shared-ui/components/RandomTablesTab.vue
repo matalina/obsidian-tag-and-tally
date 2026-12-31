@@ -2,6 +2,7 @@
 import { ref, computed, inject, onMounted, onUnmounted } from "vue";
 import type { ITableStore } from "@shared-ui/table-store";
 import { TABLE_PRESETS, getTableNamesForPreset, resolveRollOn } from "@shared-ui/table-presets";
+import SendButton from "./SendButton.vue";
 import TagTallyIcon from "./TagTallyIcon.vue";
 
 const tableStore = inject<ITableStore | null>("tableStore", null);
@@ -14,8 +15,9 @@ const tableListOpen = ref(false);
 /** Selected tables in order: { tableName, result (null until rolled) } */
 const selectedEntries = ref<{ tableName: string; result: string | null }[]>([]);
 
+const presets = computed(() => [...TABLE_PRESETS, ...(tableStore?.getPresets?.() ?? [])]);
 const selectedPreset = computed(() =>
-  presetId.value ? TABLE_PRESETS.find((p) => p.id === presetId.value) ?? null : null
+  presetId.value ? presets.value.find((p) => p.id === presetId.value) ?? null : null
 );
 
 const allTableNames = computed(() => {
@@ -138,6 +140,14 @@ function copyAll() {
   }).catch((err) => console.error("Failed to copy all:", err));
 }
 
+/** Every rolled table, one per line, for the Send all button. */
+const rolledText = computed(() =>
+  selectedEntries.value
+    .filter((e) => e.result)
+    .map((e) => `${tableDisplayName(e.tableName)}: ${e.result}`)
+    .join("\n")
+);
+
 const hasDropdownOptions = computed(() => dropdownOptions.value.length > 0);
 const hasSelected = computed(() => selectedEntries.value.length > 0);
 const canAdd = computed(() => addableTableName.value !== null);
@@ -203,7 +213,7 @@ onUnmounted(() => {
         class="tag-tally-select"
       >
         <option value="">All tables</option>
-        <option v-for="preset in TABLE_PRESETS" :key="preset.id" :value="preset.id">
+        <option v-for="preset in presets" :key="preset.id" :value="preset.id">
           {{ preset.name }}
         </option>
       </select>
@@ -301,6 +311,13 @@ onUnmounted(() => {
           <TagTallyIcon :name="copyFeedbackAll ? 'check' : 'copy'" />
           All
         </button>
+        <SendButton
+          class="tag-tally-random-tables-copy-all-btn"
+          label="Send all results"
+          :text="rolledText"
+        >
+          All
+        </SendButton>
       </div>
 
       <div v-if="hasSelected" class="tag-tally-random-tables-selected">
@@ -322,6 +339,10 @@ onUnmounted(() => {
               >
                 <TagTallyIcon :name="copyFeedbackRow === entry.tableName ? 'check' : 'copy'" />
               </button>
+              <SendButton
+                class="tag-tally-random-tables-result-btn"
+                :text="entry.result ?? ''"
+              />
               <button
                 type="button"
                 class="tag-tally-random-tables-result-btn"

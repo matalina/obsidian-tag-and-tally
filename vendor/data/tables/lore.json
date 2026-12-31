@@ -707,36 +707,37 @@
     "name": "insight-modifier-creature",
     "formula": "1d4",
     "table": [
-      { "min": 1, "max": 2, "value": "Location" },
-      { "min": 3, "max": 3, "value": "Strength" },
-      { "min": 4, "max": 4, "value": "Weakness" }
-    ]
-  },
-  {
-    "name": "insight-modifier-npc",
-    "formula": "1d4",
-    "table": [
-      { "min": 1, "max": 1, "value": "Secret" },
-      { "min": 2, "max": 3, "value": "Goal" },
+      { "min": 1, "max": 1, "value": "Motive" },
+      { "min": 2, "max": 2, "value": "Strength" },
+      { "min": 3, "max": 3, "value": "Weakness" },
       { "min": 4, "max": 4, "value": "Location" }
     ]
   },
   {
-    "name": "insight-modifier-faction",
-    "formula": "1d4",
+    "name": "insight-modifier-npc",
+    "formula": "1d6",
     "table": [
-      { "min": 1, "max": 1, "value": "Secret" },
-      { "min": 2, "max": 2, "value": "Goal" },
-      { "min": 3, "max": 3, "value": "Location" },
-      { "min": 4, "max": 4, "value": "Leader" }
+      { "min": 1, "max": 2, "value": "Secret" },
+      { "min": 3, "max": 4, "value": "Goal" },
+      { "min": 5, "max": 6, "value": "Location" }
+    ]
+  },
+  {
+    "name": "insight-modifier-faction",
+    "formula": "1d6",
+    "table": [
+      { "min": 1, "max": 2, "value": "Secret" },
+      { "min": 3, "max": 4, "value": "Goal" },
+      { "min": 5, "max": 6, "value": "Location" }
     ]
   },
   {
     "name": "insight-modifier-quest",
-    "formula": "1d4",
+    "formula": "1d6",
     "table": [
-      { "min": 1, "max": 2, "value": "Plan" },
-      { "min": 3, "max": 4, "value": "Location" }
+      { "min": 1, "max": 3, "value": "Plan" },
+      { "min": 4, "max": 5, "value": "Location" },
+      { "min": 6, "max": 6, "value": "Countdown" }
     ]
   },
   {

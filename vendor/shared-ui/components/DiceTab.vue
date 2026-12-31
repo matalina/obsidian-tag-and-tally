@@ -15,6 +15,8 @@ const { diceState } = storeToRefs(store);
 const inputValue = ref("1d20");
 const resultMessage = ref("Enter dice notation and click Roll");
 const resultError = ref(false);
+/** The last good roll; empty before the first one and after a bad formula. */
+const rolledText = ref("");
 const loggingEnabled = ref(diceState.value?.loggingEnabled ?? false);
 const log = ref<string[]>(diceState.value?.log ?? []);
 
@@ -38,6 +40,7 @@ function persistDiceState() {
 }
 
 function rollDice() {
+  rolledText.value = "";
   const formula = inputValue.value.trim();
   if (!formula) {
     resultMessage.value = "Please enter a dice formula";
@@ -47,6 +50,7 @@ function rollDice() {
   try {
     const roll = new DiceRoll(formula);
     resultMessage.value = roll.output;
+    rolledText.value = roll.output;
     resultError.value = false;
     if (loggingEnabled.value) {
       log.value = [...log.value, roll.output];
@@ -91,6 +95,7 @@ const showClearBtn = computed(() => loggingEnabled.value);
     </div>
     <ResultBox
       :copy-value="resultMessage"
+      :send-value="rolledText"
       :content="resultMessage"
       content-mode="text"
       :error="resultError"

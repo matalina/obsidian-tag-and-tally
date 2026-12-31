@@ -6,7 +6,7 @@
 /* Shared-ui component styles (ResultBox, tabs, etc.) */
 @import "../vendor/shared-ui/shared-ui.css";
 
-/* Existing plugin styles (widgets, text-mapper, etc.) */
+/* Existing plugin styles (widgets, etc.) */
 @import "../styles.css";
 
 /* Integrated AI chat styles */

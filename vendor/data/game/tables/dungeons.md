@@ -4,11 +4,11 @@
 | ---- | ------ |
 | 1-3 | Nothing |
 | 4-5 | Trap |
-| 5-9 | 1d4 Level 3 Creatures |
+| 6-9 | 1d4 Creatures |
 | 10-11 | Ally NPC |
 | 12-15 | Rival NPC |
 | 16-17 | Trick/First Encounter |
-| 13-20 | Survivor |
+| 18-20 | Survivor |
 
 ## Dungeon Door
 
