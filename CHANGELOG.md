@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+### Added
+
+- A **Commands shared with other plugins** section in settings, with a toggle for `pick:`. Turn it off to let another plugin, such as Resolution and Random Tables, handle `pick:`.
+
 ## 0.3.0
 
 **Maps, clocks and trackers have moved to their own plugins.** Version [0.1.54](https://github.com/matalina/obsidian-tag-and-tally/releases/tag/0.1.54) is the last all-in-one release with them built in. Before you update, install these from **Settings → Community plugins → Browse**:

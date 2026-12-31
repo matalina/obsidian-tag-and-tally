@@ -15,6 +15,7 @@ import { vaultGenerateInline } from '../../content/inline';
 import { SENTENCE_TEMPLATES, escapeMarkdownOpeningBrackets, generateSentenceWithTags } from '../utils';
 import { generateSentenceByType } from '../generator';
 import { generateSpellSentence } from '../spell';
+import { isCommandOff } from '../../commands/shared';
 import Plugin from '../../main';
 
 // Track which sentence blocks have been replaced to prevent multiple replacements
@@ -60,7 +61,7 @@ function generateSentence(sentenceType: string, theme?: string): string {
 class SentencePlugin implements PluginValue {
   decorations: DecorationSet;
 
-  constructor(view: EditorView) {
+  constructor(view: EditorView, private plugin: Plugin) {
     this.buildDecorations(view);
   }
 
@@ -100,6 +101,7 @@ class SentencePlugin implements PluginValue {
           }
 
           const text = view.state.doc.sliceString(from, to).trim();
+          if (isCommandOff(this.plugin.settings, text)) return;
 
           // Handle sentence blocks FIRST - replace immediately without creating a widget
           // Following the pattern from roll and pick
@@ -168,5 +170,5 @@ const pluginSpec: PluginSpec<SentencePlugin> = {
 };
 
 export const sentenceExtension = (plugin: Plugin) => {
-  return ViewPlugin.fromClass(SentencePlugin, pluginSpec);
+  return ViewPlugin.define((view) => new SentencePlugin(view, plugin), pluginSpec);
 };

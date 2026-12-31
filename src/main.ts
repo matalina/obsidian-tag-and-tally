@@ -37,6 +37,7 @@ import { VaultContent, setVaultContent } from './content/vault-content';
 import { StarterSetModal, runStarterSetInstall } from './content/starter-set';
 import { ContentProblemsModal } from './content/problems-modal';
 import { vaultRollInline } from './content/inline';
+import { isCommandOff } from './commands/shared';
 
 export default class TextMapperPlugin extends Plugin {
   // `declare`: Plugin now types `settings` itself, and redeclaring it without
@@ -281,6 +282,9 @@ export default class TextMapperPlugin extends Plugin {
     this.settings.textReplacements = Array.isArray(this.settings.textReplacements)
       ? this.settings.textReplacements.map((r) => ({ ...r }))
       : [];
+    this.settings.disabledCommands = Array.isArray(this.settings.disabledCommands)
+      ? [...this.settings.disabledCommands]
+      : [];
     this.aiSettings = mergeAiSettings(ai);
   }
 
@@ -379,6 +383,7 @@ export default class TextMapperPlugin extends Plugin {
       if (!innerText) continue;
 
       const mdText = `\`${innerText}\``;
+      if (isCommandOff(this.settings, mdText)) continue;
 
       // Handle dice:1d6 or dice: 1d6
       if (DICE_REGEX.test(mdText)) {
@@ -606,6 +611,7 @@ export default class TextMapperPlugin extends Plugin {
         if (!innerText) return;
 
         const mdText = `\`${innerText}\``;
+        if (isCommandOff(this.settings, mdText)) return;
 
         // Process dice widgets
         if (DICE_REGEX.test(mdText)) {

@@ -18,13 +18,14 @@ import { DiceWidget } from "./dice";
 import { DICE_REGEX } from "../dice";
 import { ROLL_REGEX } from "../roll";
 import { DiceRoll } from "@dice-roller/rpg-dice-roller";
+import { isCommandOff } from "../../commands/shared";
 import Plugin from "../../main";
 
 // Live preview mode inline elements for dice and roll
 class DiceRollPlugin implements PluginValue {
     decorations: DecorationSet;
 
-    constructor(view: EditorView) {
+    constructor(view: EditorView, private plugin: Plugin) {
         this.buildDecorations(view);
     }
 
@@ -63,6 +64,7 @@ class DiceRollPlugin implements PluginValue {
                     }
 
                     const text = view.state.doc.sliceString(from, to).trim();
+                    if (isCommandOff(this.plugin.settings, text)) return;
 
                     // `roll:1d6` or `roll: 1d6`
                     // Handle roll blocks FIRST - replace immediately without creating a widget
@@ -139,5 +141,5 @@ const pluginSpec: PluginSpec<DiceRollPlugin> = {
 };
 
 export const diceRollExtension = (plugin: Plugin) => {
-    return ViewPlugin.fromClass(DiceRollPlugin, pluginSpec);
+    return ViewPlugin.define((view) => new DiceRollPlugin(view, plugin), pluginSpec);
 };
